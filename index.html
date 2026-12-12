@@ -1,0 +1,3743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>checkers.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --wood-dark: #1c0e06;
+    --wood-mid: #381e0f;
+    --wood-light: #573119;
+    --wood-border: #844e2b;
+    --stone-dark: #191d22;
+    --stone-mid: #2b313a;
+    --stone-light: #414954;
+    --gold: #df9f32;
+    --gold-bright: #f9cb69;
+    --moss: #67a651;
+    --text-main: #f4ece0;
+    --text-muted: #bba88d;
+    --shadow-card: 0 14px 32px rgba(7, 4, 2, 0.78);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Rubik', 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    color: var(--text-main);
+    background-color: #25140a;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+/* Текстура древесины для меню, уровней и игрового стола */
+.wood-grain-bg {
+    background-color: #251409;
+    background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(249, 203, 105, 0.16), transparent 46%),
+        radial-gradient(ellipse at 84% 86%, rgba(103, 166, 81, 0.09), transparent 48%),
+        repeating-linear-gradient(
+            85deg,
+            rgba(18, 9, 4, 0.56) 0px,
+            rgba(56, 30, 16, 0.44) 11px,
+            rgba(87, 49, 25, 0.34) 22px,
+            rgba(31, 16, 8, 0.54) 36px,
+            rgba(68, 38, 20, 0.38) 52px,
+            rgba(22, 11, 5, 0.52) 68px
+        ),
+        repeating-linear-gradient(
+            95deg,
+            rgba(255, 224, 168, 0.035) 0px,
+            rgba(255, 224, 168, 0.035) 3px,
+            rgba(0, 0, 0, 0.14) 3px,
+            rgba(0, 0, 0, 0.14) 9px
+        );
+}
+
+.timber-panel {
+    background-color: #2d180c;
+    background-image:
+        linear-gradient(165deg, rgba(255, 228, 178, 0.10), rgba(0, 0, 0, 0.38)),
+        repeating-linear-gradient(
+            24deg,
+            rgba(255, 220, 165, 0.035) 0px,
+            rgba(255, 220, 165, 0.035) 6px,
+            rgba(0, 0, 0, 0.15) 6px,
+            rgba(0, 0, 0, 0.15) 14px
+        );
+    border: 1px solid var(--wood-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card), inset 0 1px 1px rgba(255, 235, 195, 0.18);
+}
+
+.stone-plate {
+    background: linear-gradient(180deg, var(--stone-light), var(--stone-dark));
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(180deg, var(--stone-light), var(--stone-dark));
+    color: var(--text-main);
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform 0.12s ease, filter 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+    filter: brightness(1.13);
+    border-color: rgba(249, 203, 105, 0.6);
+}
+
+.btn:focus,
+.btn:focus-visible,
+.level-card:focus,
+.level-card:focus-visible,
+.color-pick:focus,
+.color-pick:focus-visible {
+    outline: none;
+}
+
+.btn:focus-visible,
+.level-card:focus-visible,
+.color-pick:focus-visible {
+    box-shadow: 0 0 0 2px rgba(249, 203, 105, 0.65);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.44;
+    cursor: not-allowed;
+}
+
+.btn-gold {
+    background: linear-gradient(180deg, #edb44a, #9a6213);
+    border-color: var(--gold-bright);
+    color: #1c1004;
+    font-weight: 700;
+    box-shadow: 0 5px 14px rgba(223, 159, 50, 0.36), inset 0 1px 0 rgba(255, 248, 212, 0.55);
+}
+
+.btn.active {
+    background: linear-gradient(180deg, #6d4324, #3a200f);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+}
+
+.btn-compact {
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    border-radius: 10px;
+}
+
+.btn-danger {
+    background: linear-gradient(180deg, #7c2d27, #4a1713);
+    border-color: rgba(242, 139, 130, 0.5);
+    color: #ffd6d2;
+}
+
+.ico {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.coin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+}
+
+.coin-disc {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff2b8, var(--gold) 65%, #8a560b);
+    border: 1px solid #593505;
+    flex-shrink: 0;
+}
+
+/* Уведомление-тост вместо alert() */
+.toast-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    text-align: center;
+    max-width: 92vw;
+}
+
+.toast-banner.visible {
+    opacity: 1;
+    transform: translate(-50%, -4px);
+}
+
+/* Экран обязательной авторизации при входе */
+.auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    overflow-y: auto;
+    transition: opacity 0.22s ease;
+}
+
+.auth-gate.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.auth-subtitle {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.auth-error {
+    font-size: 0.82rem;
+    color: #f28b82;
+    background: rgba(242, 139, 130, 0.12);
+    border: 1px solid rgba(242, 139, 130, 0.35);
+    padding: 8px 11px;
+    border-radius: 10px;
+    display: none;
+}
+
+.auth-error.visible {
+    display: block;
+}
+
+.auth-loader {
+    text-align: center;
+    padding: 18px 0;
+    color: var(--gold-bright);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.google-btn {
+    background: linear-gradient(180deg, #ffffff, #e6e8ec);
+    color: #1f2328;
+    border-color: #ffffff;
+    font-weight: 700;
+}
+
+/* Игровой экран */
+.app-shell {
+    min-height: 100vh;
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.top-bar {
+    width: 100%;
+    max-width: 620px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bar-cluster {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.status-strip {
+    width: 100%;
+    max-width: 620px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.player-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.turn-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+}
+
+.title-tag {
+    font-size: 0.78rem;
+    color: var(--gold-bright);
+    background: rgba(249, 203, 105, 0.12);
+    border: 1px solid rgba(249, 203, 105, 0.32);
+    padding: 2px 7px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+
+.iq-pill {
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: rgba(249, 203, 105, 0.14);
+    border: 1px solid rgba(249, 203, 105, 0.4);
+    color: var(--gold-bright);
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.board-outer {
+    width: min(92vw, 62vh, 540px);
+    aspect-ratio: 1 / 1;
+    padding: 12px;
+    border-radius: 20px;
+    border: 2px solid #190e06;
+    box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.76),
+        inset 0 2px 3px rgba(255, 232, 185, 0.18),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+    touch-action: none;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.board-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+}
+
+#gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+.bottom-bar {
+    width: 100%;
+    max-width: 620px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Главное меню на деревянном фоне */
+.menu-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    overflow-y: auto;
+    transition: opacity 0.2s ease;
+}
+
+.menu-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.menu-header-band {
+    width: 100%;
+    max-width: 640px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.brand-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-logo-svg {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.65));
+}
+
+.brand-wordmark {
+    font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.05;
+    color: var(--gold-bright);
+    text-shadow: 0 3px 0 #261206, 0 6px 16px rgba(0, 0, 0, 0.7);
+}
+
+.menu-main-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.menu-nav-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.menu-btn-primary {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+}
+
+.menu-btn-secondary {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.98rem;
+    justify-content: flex-start;
+    padding-left: 18px;
+}
+
+.menu-footer-band {
+    width: 100%;
+    max-width: 640px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.menu-user-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Полноценный экран выбора уровней 1-50 */
+.levels-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    overflow-y: auto;
+    transition: opacity 0.2s ease;
+}
+
+.levels-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.levels-top-header {
+    width: 100%;
+    max-width: 1040px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.levels-brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.levels-logo-svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.levels-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.levels-main-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+    line-height: 1.1;
+}
+
+.levels-sub-meta {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.levels-cards-grid {
+    width: 100%;
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 12px;
+    padding-bottom: 24px;
+}
+
+.level-card {
+    position: relative;
+    padding: 0;
+    border-radius: 15px;
+    overflow: hidden;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    border: 1px solid rgba(249, 203, 105, 0.24);
+    background: linear-gradient(180deg, #2d190d, #1c1009);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.58);
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.level-card:hover:not(.locked) {
+    transform: translateY(-3px);
+    border-color: var(--gold-bright);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.72), 0 0 14px rgba(249, 203, 105, 0.25);
+    filter: brightness(1.06);
+}
+
+.level-card.selected:not(.locked) {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 2px rgba(249, 203, 105, 0.55), 0 12px 24px rgba(0, 0, 0, 0.7);
+}
+
+.level-card.done:not(.locked) {
+    border-color: rgba(103, 166, 81, 0.8);
+}
+
+.level-card.locked {
+    opacity: 0.48;
+    cursor: not-allowed;
+    filter: grayscale(0.55);
+}
+
+.level-art-wrap {
+    position: relative;
+    width: 100%;
+    height: 98px;
+    background: #140b05;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.level-scene-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.level-num-chip {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: rgba(15, 9, 5, 0.82);
+    border: 1px solid rgba(249, 203, 105, 0.55);
+    color: var(--gold-bright);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.level-status-chip {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    padding: 2px 7px;
+    border-radius: 7px;
+    background: rgba(15, 9, 5, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.level-card.done .level-status-chip {
+    color: #a4e68c;
+    border-color: rgba(103, 166, 81, 0.65);
+}
+
+.level-card-body {
+    padding: 10px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.level-opp-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.level-opp-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.level-iq-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    background: rgba(249, 203, 105, 0.14);
+    border: 1px solid rgba(249, 203, 105, 0.35);
+    padding: 1px 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.level-meta-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.level-material-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.level-reward-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--gold-bright);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.level-reward-inline .coin-disc {
+    width: 10px;
+    height: 10px;
+}
+
+/* Модальные окна */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(8, 5, 3, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    transition: opacity 0.18s ease;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.modal-heading {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.tabs-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.shop-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.shop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+}
+
+.swatches-pair {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.swatch-chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+}
+
+.title-badge-chip {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(249, 203, 105, 0.14);
+    border: 1px solid rgba(249, 203, 105, 0.38);
+    color: var(--gold-bright);
+    font-size: 0.82rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.shop-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.shop-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.shop-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.text-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(14, 9, 5, 0.72);
+    color: var(--text-main);
+    font-size: 0.96rem;
+    font-weight: 600;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.text-input:focus {
+    border-color: var(--gold-bright);
+}
+
+.color-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.color-pick {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.14s ease;
+}
+
+.color-pick.active {
+    border-color: #ffffff;
+    transform: scale(1.12);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+.profile-card {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.profile-name-preview {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.account-box {
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.account-email {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    word-break: break-all;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.stat-box {
+    padding: 10px 8px;
+    text-align: center;
+}
+
+.stat-num {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+}
+
+.stat-cap {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.setting-row {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.setting-col {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.range-slider {
+    width: 100%;
+    accent-color: var(--gold-bright);
+    cursor: pointer;
+}
+
+.side-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.end-summary {
+    text-align: center;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 540px) {
+    .board-outer {
+        width: min(95vw, 58vh);
+        padding: 10px;
+    }
+    .levels-cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+        gap: 10px;
+    }
+    .level-art-wrap {
+        height: 84px;
+    }
+    .btn {
+        padding: 9px 12px;
+        font-size: 0.88rem;
+    }
+}
+</style>
+</head>
+<body class="wood-grain-bg">
+
+<!-- ЭКРАН ОБЯЗАТЕЛЬНОЙ АВТОРИЗАЦИИ FIREBASE -->
+<section class="auth-gate wood-grain-bg" id="authGate">
+    <div class="timber-panel auth-card">
+        <div class="auth-brand">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="4" y="4" width="56" height="56" rx="12" fill="#3a1e0e" stroke="#f9cb69" stroke-width="2.5"/>
+                <rect x="10" y="10" width="44" height="44" rx="6" fill="#e6cfa9" stroke="#221208" stroke-width="1.5"/>
+                <rect x="10" y="10" width="11" height="11" fill="#4f2f19"/>
+                <rect x="32" y="10" width="11" height="11" fill="#4f2f19"/>
+                <rect x="21" y="21" width="11" height="11" fill="#4f2f19"/>
+                <rect x="43" y="21" width="11" height="11" fill="#4f2f19"/>
+                <rect x="10" y="32" width="11" height="11" fill="#4f2f19"/>
+                <rect x="32" y="32" width="11" height="11" fill="#4f2f19"/>
+                <rect x="21" y="43" width="11" height="11" fill="#4f2f19"/>
+                <rect x="43" y="43" width="11" height="11" fill="#4f2f19"/>
+                <ellipse cx="34" cy="36" rx="14" ry="13" fill="rgba(0,0,0,0.45)"/>
+                <circle cx="32" cy="33" r="13.5" fill="#2c323b" stroke="#f9cb69" stroke-width="2.2"/>
+                <circle cx="32" cy="33" r="8.5" fill="none" stroke="#f9cb69" stroke-width="1.5"/>
+                <path d="M27 36v-4l3 2 2-4 2 4 3-2v4z" fill="#f9cb69"/>
+            </svg>
+            <h1 class="brand-wordmark">checkers.io</h1>
+            <p class="auth-subtitle">Войдите в аккаунт, чтобы сохранять прогресс, уровни, монеты и скины</p>
+        </div>
+
+        <div class="auth-loader" id="authLoader">Проверка сессии...</div>
+
+        <div id="authFormWrap" style="display:none; flex-direction:column; gap:12px;">
+            <button type="button" class="btn google-btn" id="btnGoogleSignIn" style="width:100%;">
+                <svg class="ico" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                <span>Войти через Google</span>
+            </button>
+
+            <div class="auth-divider">или по почте</div>
+
+            <div class="tabs-bar">
+                <button type="button" class="btn btn-compact active" id="authTabLogin">Вход</button>
+                <button type="button" class="btn btn-compact" id="authTabRegister">Регистрация</button>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="authEmailInput">Email</label>
+                <input type="email" class="text-input" id="authEmailInput" placeholder="player@example.com" autocomplete="email">
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="authPasswordInput">Пароль (от 6 символов)</label>
+                <input type="password" class="text-input" id="authPasswordInput" placeholder="••••••" autocomplete="current-password">
+            </div>
+
+            <div class="auth-error" id="authErrorBox"></div>
+
+            <button type="button" class="btn btn-gold" id="btnEmailSubmit" style="width:100%;">Войти в игру</button>
+        </div>
+    </div>
+</section>
+
+<!-- ИГРОВОЙ ЭКРАН -->
+<main class="app-shell" id="gameScreen">
+    <header class="timber-panel top-bar">
+        <div class="bar-cluster">
+            <button type="button" class="btn btn-compact" id="btnMenuFromGame">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                <span>Меню</span>
+            </button>
+            <button type="button" class="btn btn-compact" id="btnLevelsFromGame">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.6 5.3L20.5 8l-4.2 4.1 1 5.8L12 15.2 6.7 17.9l1-5.8L3.5 8l5.9-.7L12 2z"/></svg>
+                <span>Уровни</span>
+            </button>
+        </div>
+
+        <div class="bar-cluster">
+            <button type="button" class="btn btn-compact" id="btnQuickMute" title="Звук">
+                <svg class="ico" id="quickSoundIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            </button>
+            <div class="stone-plate coin-badge">
+                <span class="coin-disc"></span>
+                <span id="hudCoins">100</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="timber-panel status-strip">
+        <div class="player-tag">
+            <span class="turn-dot" id="turnDot"></span>
+            <span id="hudPlayerName">Игрок</span>
+            <span class="title-tag" id="hudPlayerTitle">Новичок</span>
+        </div>
+        <span class="iq-pill" id="statusBadge">Ур. 1 · Anna (10 IQ)</span>
+    </section>
+
+    <div class="board-outer" id="boardOuter">
+        <div class="board-inner">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+    </div>
+
+    <footer class="timber-panel bottom-bar">
+        <div class="bar-cluster">
+            <button type="button" class="btn btn-compact btn-gold" id="btnPaidHint">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zm-2 18h4v2h-4v-2z"/></svg>
+                <span>Подсказка · 300</span>
+            </button>
+        </div>
+        <div class="bar-cluster">
+            <button type="button" class="btn btn-compact" id="btnShopFromGame">Магазин</button>
+            <button type="button" class="btn btn-compact" id="btnProfileFromGame">Профиль</button>
+            <button type="button" class="btn btn-compact" id="btnSettingsFromGame">Настройки</button>
+        </div>
+    </footer>
+</main>
+
+<!-- ГЛАВНОЕ МЕНЮ checkers.io -->
+<section class="menu-screen wood-grain-bg" id="menuOverlay">
+    <header class="timber-panel menu-header-band">
+        <div class="brand-hero">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="4" y="4" width="56" height="56" rx="12" fill="#3a1e0e" stroke="#f9cb69" stroke-width="2.5"/>
+                <rect x="10" y="10" width="44" height="44" rx="6" fill="#e6cfa9" stroke="#221208" stroke-width="1.5"/>
+                <rect x="10" y="10" width="11" height="11" fill="#4f2f19"/>
+                <rect x="32" y="10" width="11" height="11" fill="#4f2f19"/>
+                <rect x="21" y="21" width="11" height="11" fill="#4f2f19"/>
+                <rect x="43" y="21" width="11" height="11" fill="#4f2f19"/>
+                <rect x="10" y="32" width="11" height="11" fill="#4f2f19"/>
+                <rect x="32" y="32" width="11" height="11" fill="#4f2f19"/>
+                <rect x="21" y="43" width="11" height="11" fill="#4f2f19"/>
+                <rect x="43" y="43" width="11" height="11" fill="#4f2f19"/>
+                <ellipse cx="34" cy="36" rx="14" ry="13" fill="rgba(0,0,0,0.45)"/>
+                <circle cx="32" cy="33" r="13.5" fill="#2c323b" stroke="#f9cb69" stroke-width="2.2"/>
+                <circle cx="32" cy="33" r="8.5" fill="none" stroke="#f9cb69" stroke-width="1.5"/>
+                <path d="M27 36v-4l3 2 2-4 2 4 3-2v4z" fill="#f9cb69"/>
+            </svg>
+            <h1 class="brand-wordmark">checkers.io</h1>
+        </div>
+
+        <div class="bar-cluster">
+            <div class="stone-plate coin-badge">
+                <span class="coin-disc"></span>
+                <span id="menuCoins">100</span>
+            </div>
+            <button type="button" class="btn btn-compact btn-danger" id="btnMenuLogout">Выйти</button>
+        </div>
+    </header>
+
+    <div class="timber-panel menu-main-card">
+        <div class="menu-nav-stack">
+            <button type="button" class="btn btn-gold menu-btn-primary" id="btnMenuPlay">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>Играть</span>
+            </button>
+            <button type="button" class="btn menu-btn-secondary" id="btnMenuProfile">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5"/></svg>
+                <span>Профиль</span>
+            </button>
+            <button type="button" class="btn menu-btn-secondary" id="btnMenuSettings">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
+                <span>Настройки</span>
+            </button>
+            <button type="button" class="btn menu-btn-secondary" id="btnMenuShop">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="5.5" fill="#e8cfa8"/><circle cx="15.5" cy="12" r="5.5" fill="#323842" stroke="#f9cb69" stroke-width="1.5"/></svg>
+                <span>Магазин</span>
+            </button>
+        </div>
+    </div>
+
+    <footer class="timber-panel menu-footer-band">
+        <div class="menu-user-preview">
+            <span id="menuUserName">Игрок</span>
+            <span class="title-tag" id="menuUserTitle">Новичок</span>
+        </div>
+        <span class="iq-pill" id="menuSelectedLevelInfo">Ур. 1 · Anna (10 IQ)</span>
+    </footer>
+</section>
+
+<!-- ЭКРАН ВЫБОРА УРОВНЕЙ 1-50 -->
+<section class="levels-screen wood-grain-bg hidden" id="levelsScreen">
+    <header class="timber-panel levels-top-header">
+        <div class="levels-brand-box">
+            <svg class="levels-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="4" y="4" width="56" height="56" rx="12" fill="#3a1e0e" stroke="#f9cb69" stroke-width="2.5"/>
+                <rect x="11" y="11" width="42" height="42" rx="6" fill="#e6cfa9" stroke="#221208" stroke-width="1.5"/>
+                <rect x="11" y="11" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="32" y="11" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="21.5" y="21.5" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="42.5" y="21.5" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="11" y="32" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="32" y="32" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="21.5" y="42.5" width="10.5" height="10.5" fill="#4f2f19"/>
+                <rect x="42.5" y="42.5" width="10.5" height="10.5" fill="#4f2f19"/>
+                <circle cx="32" cy="32" r="12.5" fill="#2c323b" stroke="#f9cb69" stroke-width="2.2"/>
+                <path d="M27.5 35v-3.5l2.7 1.8 1.8-3.5 1.8 3.5 2.7-1.8V35z" fill="#f9cb69"/>
+            </svg>
+            <div class="levels-title-group">
+                <h2 class="levels-main-title">checkers.io · Уровни 1–50</h2>
+                <div class="levels-sub-meta" id="levelsProgressMeta">Пройдено: 0 / 50</div>
+            </div>
+        </div>
+
+        <div class="bar-cluster">
+            <div class="stone-plate coin-badge">
+                <span class="coin-disc"></span>
+                <span id="levelsCoins">100</span>
+            </div>
+            <button type="button" class="btn btn-compact" id="btnBackFromLevels">Меню</button>
+        </div>
+    </header>
+
+    <div class="levels-cards-grid" id="levelsGrid"></div>
+</section>
+
+<!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ ИГРОКА -->
+<div class="modal-overlay hidden" id="profileModal">
+    <div class="timber-panel modal-box">
+        <div class="modal-head">
+            <h2 class="modal-heading">Профиль</h2>
+            <button type="button" class="btn btn-compact" id="btnCloseProfile">Закрыть</button>
+        </div>
+
+        <div class="stone-plate profile-card">
+            <span class="profile-name-preview" id="profilePreviewName">Игрок</span>
+            <span class="title-tag" id="profilePreviewTitle">Новичок</span>
+        </div>
+
+        <div class="stone-plate account-box">
+            <div>
+                <div style="font-size:0.78rem; color:var(--gold-bright); font-weight:700;">Аккаунт облака</div>
+                <div class="account-email" id="profileAccountEmail">Не выполнен вход</div>
+            </div>
+            <button type="button" class="btn btn-compact btn-danger" id="btnProfileLogout">Выйти</button>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label" for="playerNameInput">Имя игрока</label>
+            <input type="text" class="text-input" id="playerNameInput" maxlength="18" placeholder="Игрок">
+        </div>
+
+        <div class="field-group">
+            <span class="field-label">Цвет имени</span>
+            <div class="color-swatches" id="nameColorSwatches"></div>
+        </div>
+
+        <div class="field-group">
+            <span class="field-label">Титул игрока</span>
+            <div class="color-swatches" id="profileTitleChoices"></div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stone-plate stat-box">
+                <div class="stat-num" id="statCoins">100</div>
+                <div class="stat-cap">Монеты</div>
+            </div>
+            <div class="stone-plate stat-box">
+                <div class="stat-num" id="statWins">0</div>
+                <div class="stat-cap">Победы</div>
+            </div>
+            <div class="stone-plate stat-box">
+                <div class="stat-num" id="statGames">0</div>
+                <div class="stat-cap">Игры</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ -->
+<div class="modal-overlay hidden" id="settingsModal">
+    <div class="timber-panel modal-box">
+        <div class="modal-head">
+            <h2 class="modal-heading">Настройки</h2>
+            <button type="button" class="btn btn-compact" id="btnCloseSettings">Закрыть</button>
+        </div>
+
+        <div class="stone-plate setting-col">
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:600;">
+                <span>Громкость звуков</span>
+                <span id="volumePercentLabel" style="color:var(--gold-bright);">80%</span>
+            </div>
+            <input type="range" class="range-slider" id="volumeSlider" min="0" max="100" value="80">
+        </div>
+
+        <div class="stone-plate setting-row">
+            <span>Звуки природы</span>
+            <button type="button" class="btn btn-compact" id="setNatureBtn">ВКЛ</button>
+        </div>
+
+        <div class="stone-plate setting-row">
+            <span>Звуки шашек</span>
+            <button type="button" class="btn btn-compact" id="setPiecesSoundBtn">ВКЛ</button>
+        </div>
+
+        <div class="stone-plate setting-row">
+            <span>Плавная анимация</span>
+            <button type="button" class="btn btn-compact" id="setSmoothBtn">ВКЛ</button>
+        </div>
+
+        <div class="stone-plate setting-row">
+            <span>Подсветка ходов</span>
+            <button type="button" class="btn btn-compact" id="setValidMovesBtn">ВКЛ</button>
+        </div>
+
+        <div class="stone-plate setting-row">
+            <span>Координаты доски</span>
+            <button type="button" class="btn btn-compact" id="setCoordsBtn">ВКЛ</button>
+        </div>
+
+        <div class="stone-plate setting-row">
+            <span>Авто-корона в дамки</span>
+            <button type="button" class="btn btn-compact" id="setAutoCrownBtn">ВКЛ</button>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: МАГАЗИН (ТИТУЛЫ И СКИНЫ ШАШЕК) -->
+<div class="modal-overlay hidden" id="shopModal">
+    <div class="timber-panel modal-box">
+        <div class="modal-head">
+            <h2 class="modal-heading">Магазин</h2>
+            <div class="stone-plate coin-badge">
+                <span class="coin-disc"></span>
+                <span id="shopCoins">100</span>
+            </div>
+        </div>
+
+        <div class="tabs-bar">
+            <button type="button" class="btn btn-compact active" id="tabTitlesBtn">Титулы</button>
+            <button type="button" class="btn btn-compact" id="tabSkinsBtn">Скины шашек</button>
+        </div>
+
+        <div class="shop-scroll" id="shopList"></div>
+        <button type="button" class="btn" id="btnCloseShop">Закрыть</button>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ИТОГ УРОВНЯ -->
+<div class="modal-overlay hidden" id="resultModal">
+    <div class="timber-panel modal-box">
+        <div class="end-summary">
+            <h2 class="modal-heading" id="resultTitle">Победа</h2>
+            <div class="stone-plate coin-badge">
+                <span class="coin-disc"></span>
+                <span id="resultReward">+0</span>
+            </div>
+        </div>
+        <div class="side-row">
+            <button type="button" class="btn btn-gold" id="btnResultRematch">Ещё раз</button>
+            <button type="button" class="btn" id="btnResultNextLevel">Следующий</button>
+        </div>
+        <button type="button" class="btn" id="btnResultMenu">Меню</button>
+    </div>
+</div>
+
+<!-- Уведомление-тост -->
+<div class="timber-panel toast-banner" id="toastBanner"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+    getDatabase,
+    ref,
+    get,
+    set
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCUN4coxW6yb7MwoTkbDDHa3URIDGDWuw8",
+    authDomain: "math-project-8195b.firebaseapp.com",
+    databaseURL: "https://math-project-8195b-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "math-project-8195b",
+    storageBucket: "math-project-8195b.firebasestorage.app",
+    messagingSenderId: "947622423521",
+    appId: "1:947622423521:web:3038ae8b6be7d8c9f740a0",
+    measurementId: "G-J8JX4XPGHS"
+};
+
+const app = initializeApp(firebaseConfig);
+try { getAnalytics(app); } catch (e) {}
+const auth = getAuth(app);
+const rtdb = getDatabase(app);
+const googleProvider = new GoogleAuthProvider();
+
+let currentUser = null;
+let authMode = 'login'; // 'login' | 'register'
+let cloudSyncTimer = null;
+
+/* ============================================================================
+ * 1. ДАННЫЕ: 50 УРОВНЕЙ, ТИТУЛЫ, СКИНЫ С ТЕКСТУРАМИ И СОХРАНЕНИЕ
+ * ============================================================================ */
+const STORAGE_KEY_PREFIX = 'checkers_io_village_v2_';
+const HINT_COST = 300;
+
+const ENGLISH_NAMES = [
+    'Anna', 'Denis', 'Igor', 'Liam', 'Sophia',
+    'Noah', 'Ava', 'Lucas', 'Mia', 'Ethan',
+    'Charlotte', 'Mason', 'Amelia', 'Logan', 'Harper',
+    'Elijah', 'Evelyn', 'James', 'Abigail', 'Benjamin',
+    'Ella', 'Henry', 'Scarlett', 'Alexander', 'Grace',
+    'Sebastian', 'Chloe', 'Jack', 'Victoria', 'Daniel',
+    'Riley', 'Owen', 'Aria', 'Gabriel', 'Lily',
+    'Matthew', 'Hannah', 'Samuel', 'Layla', 'David',
+    'Zoe', 'Joseph', 'Nora', 'Carter', 'Camila',
+    'Wyatt', 'Hazel', 'Julian', 'Ellie', 'Leo'
+];
+
+const SCENE_THEMES = [
+    {
+        name: 'Берёзовая опушка',
+        skyTop: '#243b28',
+        skyBot: '#4c6d3a',
+        hillBack: '#1c2e1f',
+        hillFront: '#284225',
+        accent: '#f0cb75',
+        sceneType: 'birch'
+    },
+    {
+        name: 'Каменный двор',
+        skyTop: '#232933',
+        skyBot: '#3d4654',
+        hillBack: '#181c23',
+        hillFront: '#252b34',
+        accent: '#a9bdd6',
+        sceneType: 'stone'
+    },
+    {
+        name: 'Мельничный луг',
+        skyTop: '#253942',
+        skyBot: '#557b63',
+        hillBack: '#1d2d34',
+        hillFront: '#2d4b37',
+        accent: '#f5d27a',
+        sceneType: 'mill'
+    },
+    {
+        name: 'Сосновый бор',
+        skyTop: '#162922',
+        skyBot: '#2c4d3b',
+        hillBack: '#0e1b16',
+        hillFront: '#172b21',
+        accent: '#8cd49c',
+        sceneType: 'pine'
+    },
+    {
+        name: 'Гончарный холм',
+        skyTop: '#3c2317',
+        skyBot: '#6e3f25',
+        hillBack: '#26150d',
+        hillFront: '#381e12',
+        accent: '#f7be72',
+        sceneType: 'kiln'
+    },
+    {
+        name: 'Кузница на закате',
+        skyTop: '#2b1814',
+        skyBot: '#693221',
+        hillBack: '#190e0c',
+        hillFront: '#291511',
+        accent: '#ff9d54',
+        sceneType: 'forge'
+    }
+];
+
+const BOARD_PALETTES = [
+    {
+        name: 'Берёза и орех',
+        frameBg: 'repeating-linear-gradient(32deg, #3c2212 0px, #4e2e19 16px, #2c180c 32px)',
+        frameBorder: '#190e06',
+        lightCell: '#ead2ad',
+        darkCell: '#4f301a'
+    },
+    {
+        name: 'Дуб и сланец',
+        frameBg: 'repeating-linear-gradient(24deg, #272b30 0px, #353a42 16px, #1b1e22 32px)',
+        frameBorder: '#101215',
+        lightCell: '#cfb999',
+        darkCell: '#2c3138'
+    },
+    {
+        name: 'Липа и мох',
+        frameBg: 'repeating-linear-gradient(40deg, #243120 0px, #31422c 15px, #182215 30px)',
+        frameBorder: '#0f160d',
+        lightCell: '#d8dbc0',
+        darkCell: '#33462e'
+    },
+    {
+        name: 'Сосна и базальт',
+        frameBg: 'repeating-linear-gradient(18deg, #432815 0px, #56341c 15px, #311c0e 30px)',
+        frameBorder: '#190e07',
+        lightCell: '#edd5b0',
+        darkCell: '#22252a'
+    },
+    {
+        name: 'Кедр и известняк',
+        frameBg: 'repeating-linear-gradient(36deg, #4b261b 0px, #5e3123 16px, #371c14 32px)',
+        frameBorder: '#1e0f09',
+        lightCell: '#e5dcc9',
+        darkCell: '#5b3426'
+    },
+    {
+        name: 'Гать и кремень',
+        frameBg: 'repeating-linear-gradient(45deg, #1d1714 0px, #2b221d 14px, #130f0d 28px)',
+        frameBorder: '#0b0807',
+        lightCell: '#c2a788',
+        darkCell: '#1e1d21'
+    }
+];
+
+const LEVELS = ENGLISH_NAMES.map((name, idx) => {
+    const level = idx + 1;
+    const iq = 10 + idx * 6 + Math.floor(Math.pow(idx, 1.25) * 0.5);
+    const palette = BOARD_PALETTES[Math.floor(idx / 9) % BOARD_PALETTES.length];
+    const scene = SCENE_THEMES[idx % SCENE_THEMES.length];
+    const depth = level <= 8 ? 1 : (level <= 22 ? 2 : (level <= 38 ? 3 : 4));
+    const blunder = level <= 10
+        ? Math.max(0.14, 0.48 - idx * 0.034)
+        : (level <= 25 ? Math.max(0.05, 0.22 - (level - 10) * 0.011) : 0.02);
+    const reward = 50 + level * 10;
+    return { level, name, iq, palette, scene, depth, blunder, reward };
+});
+
+const NAME_COLORS = [
+    '#f4ece0',
+    '#f9cb69',
+    '#9ce084',
+    '#7cc6fe',
+    '#f28b82',
+    '#d7aefb'
+];
+
+const TITLES = [
+    { id: 'novice', label: 'Новичок', desc: 'Первый шаг на доске', price: 0 },
+    { id: 'woodcutter', label: 'Лесоруб', desc: 'Крепкая хватка в лесу', price: 90 },
+    { id: 'mason', label: 'Каменщик', desc: 'Твёрдость гранита и сланца', price: 180 },
+    { id: 'tactician', label: 'Тактик', desc: 'Расчёт на несколько ходов', price: 320 },
+    { id: 'elder', label: 'Староста', desc: 'Мудрость деревенской площади', price: 520 },
+    { id: 'grandmaster', label: 'Мастер доски', desc: 'Повелитель пятидесяти уровней', price: 850 }
+];
+
+const SKINS = [
+    {
+        id: 'birch_slate',
+        title: 'Берёза и сланец',
+        texLabel: 'Дерево и камень',
+        price: 0,
+        white: { hi: '#f7e7cb', mid: '#d1ac74', lo: '#8c6434', trim: '#fff6e0', tex: 'wood' },
+        black: { hi: '#606875', mid: '#353b44', lo: '#171a1f', trim: '#a2acc0', tex: 'stone' }
+    },
+    {
+        id: 'pine_granite',
+        title: 'Сосна и гранит',
+        texLabel: 'Хвоя и зернистый гранит',
+        price: 110,
+        white: { hi: '#fce9c2', mid: '#dfb062', lo: '#966522', trim: '#fff8e6', tex: 'wood' },
+        black: { hi: '#78808a', mid: '#444b54', lo: '#1b1f24', trim: '#c7d0dc', tex: 'granite' }
+    },
+    {
+        id: 'amber_obsidian',
+        title: 'Янтарь и обсидиан',
+        texLabel: 'Смола и вулканическое стекло',
+        price: 240,
+        white: { hi: '#ffd966', mid: '#d98818', lo: '#7d4204', trim: '#fff1bd', tex: 'amber' },
+        black: { hi: '#554561', mid: '#261e2d', lo: '#0e0a12', trim: '#b49cc7', tex: 'stone' }
+    },
+    {
+        id: 'marble_jade',
+        title: 'Мрамор и нефрит',
+        texLabel: 'Прожилки мрамора и камень',
+        price: 420,
+        white: { hi: '#faf6ee', mid: '#cfc6b2', lo: '#857a65', trim: '#ffffff', tex: 'marble' },
+        black: { hi: '#679476', mid: '#345c42', lo: '#13261a', trim: '#a9d9b9', tex: 'marble' }
+    },
+    {
+        id: 'bog_oak_iron',
+        title: 'Морёный дуб и ковка',
+        texLabel: 'Тёмный дуб и кованый металл',
+        price: 650,
+        white: { hi: '#e3bc8c', mid: '#a8753e', lo: '#5e3a15', trim: '#faefd9', tex: 'wood' },
+        black: { hi: '#8c96a6', mid: '#4b5361', lo: '#1d2129', trim: '#dce3ee', tex: 'metal' }
+    },
+    {
+        id: 'royal_brass',
+        title: 'Латунь и базальт',
+        texLabel: 'Полированный металл и базальт',
+        price: 950,
+        white: { hi: '#fff1a8', mid: '#e2a82b', lo: '#8c5b06', trim: '#ffffff', tex: 'metal' },
+        black: { hi: '#4e545e', mid: '#23272e', lo: '#0d0f12', trim: '#9da6b5', tex: 'granite' }
+    }
+];
+
+function createDefaultState() {
+    return {
+        profileName: 'Игрок',
+        nameColor: '#f4ece0',
+        coins: 100,
+        wins: 0,
+        games: 0,
+        unlockedLevel: 1,
+        selectedLevel: 1,
+        completedLevels: [],
+        unlockedTitles: ['novice'],
+        activeTitle: 'novice',
+        unlockedSkins: ['birch_slate'],
+        activeSkin: 'birch_slate',
+        masterVolume: 0.8,
+        natureEnabled: true,
+        piecesSoundEnabled: true,
+        smoothAnim: true,
+        showValidMoves: true,
+        showCoords: true,
+        autoCrown: true
+    };
+}
+
+const state = createDefaultState();
+
+let shopTab = 'titles';
+let toastTimer = null;
+
+function showToast(msg) {
+    const el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+        el.classList.remove('visible');
+    }, 2000);
+}
+
+function getSerializedState() {
+    return {
+        profileName: state.profileName,
+        nameColor: state.nameColor,
+        coins: state.coins,
+        wins: state.wins,
+        games: state.games,
+        unlockedLevel: state.unlockedLevel,
+        selectedLevel: state.selectedLevel,
+        completedLevels: state.completedLevels,
+        unlockedTitles: state.unlockedTitles,
+        activeTitle: state.activeTitle,
+        unlockedSkins: state.unlockedSkins,
+        activeSkin: state.activeSkin,
+        masterVolume: state.masterVolume,
+        natureEnabled: state.natureEnabled,
+        piecesSoundEnabled: state.piecesSoundEnabled,
+        smoothAnim: state.smoothAnim,
+        showValidMoves: state.showValidMoves,
+        showCoords: state.showCoords,
+        autoCrown: state.autoCrown,
+        updatedAt: Date.now()
+    };
+}
+
+function applyLoadedData(p) {
+    Object.assign(state, createDefaultState());
+    if (!p || typeof p !== 'object') return;
+
+    if (typeof p.profileName === 'string' && p.profileName.trim()) {
+        state.profileName = p.profileName.trim().slice(0, 18);
+    }
+    if (typeof p.nameColor === 'string' && NAME_COLORS.indexOf(p.nameColor) !== -1) {
+        state.nameColor = p.nameColor;
+    }
+    if (typeof p.coins === 'number' && Number.isFinite(p.coins)) {
+        state.coins = Math.max(0, Math.floor(p.coins));
+    }
+    if (typeof p.wins === 'number') state.wins = Math.max(0, Math.floor(p.wins));
+    if (typeof p.games === 'number') state.games = Math.max(0, Math.floor(p.games));
+    if (typeof p.unlockedLevel === 'number') {
+        state.unlockedLevel = Math.min(50, Math.max(1, Math.floor(p.unlockedLevel)));
+    }
+    if (typeof p.selectedLevel === 'number') {
+        state.selectedLevel = Math.min(state.unlockedLevel, Math.max(1, Math.floor(p.selectedLevel)));
+    }
+    if (Array.isArray(p.completedLevels)) {
+        state.completedLevels = p.completedLevels.filter(n => typeof n === 'number' && n >= 1 && n <= 50);
+    }
+    if (Array.isArray(p.unlockedTitles) && p.unlockedTitles.length > 0) {
+        state.unlockedTitles = p.unlockedTitles.filter(id => TITLES.some(t => t.id === id));
+        if (state.unlockedTitles.indexOf('novice') === -1) state.unlockedTitles.unshift('novice');
+    }
+    if (typeof p.activeTitle === 'string' && state.unlockedTitles.indexOf(p.activeTitle) !== -1) {
+        state.activeTitle = p.activeTitle;
+    }
+    if (Array.isArray(p.unlockedSkins) && p.unlockedSkins.length > 0) {
+        state.unlockedSkins = p.unlockedSkins.filter(id => SKINS.some(s => s.id === id));
+        if (state.unlockedSkins.indexOf('birch_slate') === -1) state.unlockedSkins.unshift('birch_slate');
+    }
+    if (typeof p.activeSkin === 'string' && state.unlockedSkins.indexOf(p.activeSkin) !== -1) {
+        state.activeSkin = p.activeSkin;
+    }
+    if (typeof p.masterVolume === 'number' && Number.isFinite(p.masterVolume)) {
+        state.masterVolume = Math.min(1, Math.max(0, p.masterVolume));
+    }
+    if (typeof p.natureEnabled === 'boolean') state.natureEnabled = p.natureEnabled;
+    if (typeof p.piecesSoundEnabled === 'boolean') state.piecesSoundEnabled = p.piecesSoundEnabled;
+    if (typeof p.smoothAnim === 'boolean') state.smoothAnim = p.smoothAnim;
+    if (typeof p.showValidMoves === 'boolean') state.showValidMoves = p.showValidMoves;
+    if (typeof p.showCoords === 'boolean') state.showCoords = p.showCoords;
+    if (typeof p.autoCrown === 'boolean') state.autoCrown = p.autoCrown;
+}
+
+function loadLocalCache(uid) {
+    if (!uid) return;
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_PREFIX + uid);
+        if (!raw) return;
+        applyLoadedData(JSON.parse(raw));
+    } catch (e) {}
+}
+
+function saveState(immediateCloud) {
+    if (!currentUser) return;
+    const payload = getSerializedState();
+
+    // 1. Локальный кэш строго под UID текущего пользователя
+    try {
+        localStorage.setItem(STORAGE_KEY_PREFIX + currentUser.uid, JSON.stringify(payload));
+    } catch (e) {}
+
+    // 2. Сохранение в Firebase Realtime Database (/users/{uid}/checkersProgress)
+    const writeToCloud = () => {
+        if (!currentUser) return;
+        set(ref(rtdb, 'users/' + currentUser.uid + '/checkersProgress'), payload).catch(function (err) {
+            console.error('Firebase save error:', err);
+        });
+    };
+
+    if (immediateCloud) {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        writeToCloud();
+    } else {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(writeToCloud, 350);
+    }
+}
+
+async function syncUserFromCloud(user) {
+    loadLocalCache(user.uid);
+    try {
+        const snap = await get(ref(rtdb, 'users/' + user.uid + '/checkersProgress'));
+        if (snap.exists()) {
+            applyLoadedData(snap.val());
+            try {
+                localStorage.setItem(STORAGE_KEY_PREFIX + user.uid, JSON.stringify(getSerializedState()));
+            } catch (e) {}
+        } else {
+            // Новый аккаунт: ставим имя из Google/Email, если оно есть, и создаём запись в базе
+            if (user.displayName) {
+                state.profileName = user.displayName.trim().slice(0, 18);
+            } else if (user.email) {
+                state.profileName = user.email.split('@')[0].slice(0, 18);
+            }
+            saveState(true);
+        }
+    } catch (e) {
+        console.error('Firebase load error:', e);
+        if (state.profileName === 'Игрок') {
+            if (user.displayName) state.profileName = user.displayName.trim().slice(0, 18);
+            else if (user.email) state.profileName = user.email.split('@')[0].slice(0, 18);
+        }
+        saveState(true);
+    }
+}
+
+function getActiveTitleObj() {
+    return TITLES.find(t => t.id === state.activeTitle) || TITLES[0];
+}
+
+function getCurrentSkin() {
+    return SKINS.find(s => s.id === state.activeSkin) || SKINS[0];
+}
+
+function getCurrentLevelData() {
+    return LEVELS[state.selectedLevel - 1] || LEVELS[0];
+}
+
+/* ============================================================================
+ * 2. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API: ПРИРОДА, СКОЛЬЖЕНИЕ, СТУК И ВЗЯТИЕ)
+ * ============================================================================ */
+const audio = {
+    ctx: null,
+    masterGain: null,
+    natureGain: null,
+    piecesGain: null,
+    started: false,
+    timerId: null,
+
+    unlock() {
+        try {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                this.ctx = new AudioCtx();
+
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = state.masterVolume;
+                this.masterGain.connect(this.ctx.destination);
+
+                this.natureGain = this.ctx.createGain();
+                this.natureGain.gain.value = state.natureEnabled ? 0.9 : 0.0;
+                this.natureGain.connect(this.masterGain);
+
+                this.piecesGain = this.ctx.createGain();
+                this.piecesGain.gain.value = state.piecesSoundEnabled ? 1.0 : 0.0;
+                this.piecesGain.connect(this.masterGain);
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(function () {});
+            }
+            if (!this.started && this.ctx.state === 'running') {
+                this.started = true;
+                this.startNatureLoop();
+            }
+        } catch (e) {}
+    },
+
+    applyVolumes() {
+        if (!this.ctx) return;
+        try {
+            const t = this.ctx.currentTime;
+            if (this.masterGain) this.masterGain.gain.setTargetAtTime(state.masterVolume, t, 0.04);
+            if (this.natureGain) this.natureGain.gain.setTargetAtTime(state.natureEnabled ? 0.9 : 0.0, t, 0.05);
+            if (this.piecesGain) this.piecesGain.gain.setTargetAtTime(state.piecesSoundEnabled ? 1.0 : 0.0, t, 0.04);
+        } catch (e) {}
+    },
+
+    startNatureLoop() {
+        if (!this.ctx || !this.natureGain) return;
+        try {
+            const len = this.ctx.sampleRate * 3;
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            let prev = 0;
+            for (let i = 0; i < len; i++) {
+                const white = Math.random() * 2 - 1;
+                prev = (prev + 0.02 * white) / 1.02;
+                ch[i] = prev * 2.4;
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 340;
+            filter.Q.value = 1.3;
+
+            const g = this.ctx.createGain();
+            g.gain.value = 0.032;
+
+            src.connect(filter);
+            filter.connect(g);
+            g.connect(this.natureGain);
+            src.start();
+
+            this.timerId = setInterval(() => {
+                if (!state.natureEnabled || !this.ctx || this.ctx.state !== 'running') return;
+                if (Math.random() < 0.55) {
+                    this.birdChirp();
+                } else {
+                    this.cricketChirp();
+                }
+            }, 2600);
+        } catch (e) {}
+    },
+
+    birdChirp() {
+        try {
+            const now = this.ctx.currentTime;
+            const notes = Math.random() > 0.5 ? 3 : 2;
+            for (let i = 0; i < notes; i++) {
+                const t = now + i * 0.13;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                const f0 = 2000 + Math.random() * 750;
+                osc.frequency.setValueAtTime(f0, t);
+                osc.frequency.exponentialRampToValueAtTime(f0 * 1.22, t + 0.08);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.024, t + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+                osc.connect(g);
+                g.connect(this.natureGain);
+                osc.start(t);
+                osc.stop(t + 0.11);
+            }
+        } catch (e) {}
+    },
+
+    cricketChirp() {
+        try {
+            const now = this.ctx.currentTime;
+            for (let i = 0; i < 4; i++) {
+                const t = now + i * 0.055;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(4150 + Math.random() * 220, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.013, t + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+                osc.connect(g);
+                g.connect(this.natureGain);
+                osc.start(t);
+                osc.stop(t + 0.045);
+            }
+        } catch (e) {}
+    },
+
+    playSlide(tex) {
+        this.unlock();
+        if (!state.piecesSoundEnabled || !this.ctx || !this.piecesGain) return;
+        const isHard = tex === 'stone' || tex === 'granite' || tex === 'metal' || tex === 'marble';
+        try {
+            const now = this.ctx.currentTime;
+            const len = Math.floor(this.ctx.sampleRate * 0.12);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+                ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buf;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(isHard ? 640 : 960, now);
+            filter.frequency.linearRampToValueAtTime(isHard ? 940 : 1460, now + 0.11);
+            filter.Q.value = 3.2;
+
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.17, now);
+            nGain.gain.exponentialRampToValueAtTime(0.004, now + 0.12);
+
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(this.piecesGain);
+            noise.start(now);
+
+            const osc = this.ctx.createOscillator();
+            const oGain = this.ctx.createGain();
+            osc.type = isHard ? 'sine' : 'triangle';
+            const f0 = isHard ? 135 : 205;
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.linearRampToValueAtTime(f0 * 1.24, now + 0.09);
+            oGain.gain.setValueAtTime(0.09, now);
+            oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+            osc.connect(oGain);
+            oGain.connect(this.piecesGain);
+            osc.start(now);
+            osc.stop(now + 0.1);
+        } catch (e) {}
+    },
+
+    playKnock(tex, heavy, promoted) {
+        this.unlock();
+        if (!state.piecesSoundEnabled || !this.ctx || !this.piecesGain) return;
+        const isHard = tex === 'stone' || tex === 'granite' || tex === 'metal' || tex === 'marble';
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = isHard ? 'sine' : 'triangle';
+            const fStart = heavy ? (isHard ? 230 : 330) : (isHard ? 175 : 265);
+            const fEnd = isHard ? 60 : 90;
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.exponentialRampToValueAtTime(fEnd, now + 0.12);
+            g.gain.setValueAtTime(heavy ? 0.36 : 0.24, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g);
+            g.connect(this.piecesGain);
+            osc.start(now);
+            osc.stop(now + 0.14);
+
+            if (heavy) {
+                const sub = this.ctx.createOscillator();
+                const sg = this.ctx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(140, now + 0.02);
+                sub.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+                sg.gain.setValueAtTime(0.24, now + 0.02);
+                sg.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                sub.connect(sg);
+                sg.connect(this.piecesGain);
+                sub.start(now + 0.02);
+                sub.stop(now + 0.18);
+            }
+
+            if (promoted) {
+                [587.33, 880].forEach((freq, idx) => {
+                    const t = now + 0.04 + idx * 0.09;
+                    const cOsc = this.ctx.createOscillator();
+                    const cGain = this.ctx.createGain();
+                    cOsc.type = 'triangle';
+                    cOsc.frequency.setValueAtTime(freq, t);
+                    cGain.gain.setValueAtTime(0.11, t);
+                    cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                    cOsc.connect(cGain);
+                    cGain.connect(this.piecesGain);
+                    cOsc.start(t);
+                    cOsc.stop(t + 0.23);
+                });
+            }
+        } catch (e) {}
+    },
+
+    playOutcome(won) {
+        this.unlock();
+        if (!state.piecesSoundEnabled || !this.ctx || !this.piecesGain) return;
+        try {
+            const now = this.ctx.currentTime;
+            const chord = won ? [440, 554.37, 659.25, 880] : [330, 293.66, 246.94, 196];
+            chord.forEach((freq, idx) => {
+                const t = now + idx * 0.1;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.12, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+                osc.connect(g);
+                g.connect(this.piecesGain);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            });
+        } catch (e) {}
+    }
+};
+
+/* ============================================================================
+ * 3. ПРАВИЛА РУССКИХ ШАШЕК И ИИ ПРОТИВНИКОВ (1..50)
+ * ============================================================================ */
+const DIAGONALS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+function makeInitialBoard() {
+    const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 1) b[r][c] = { color: 'black', king: false };
+        }
+    }
+    for (let r = 5; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 1) b[r][c] = { color: 'white', king: false };
+        }
+    }
+    return b;
+}
+
+function copyBoard(b) {
+    return b.map(row => row.map(cell => (cell ? { color: cell.color, king: cell.king } : null)));
+}
+
+function insideBoard(r, c) {
+    return r >= 0 && r < 8 && c >= 0 && c < 8;
+}
+
+function isKingPromotionRow(r, color) {
+    return (color === 'white' && r === 0) || (color === 'black' && r === 7);
+}
+
+function collectCaptures(board, r, c, piece, takenSet, trail, capturedList) {
+    const startTrail = trail || [{ r, c }];
+    const enemy = piece.color === 'white' ? 'black' : 'white';
+    const found = [];
+
+    if (!piece.king) {
+        for (let i = 0; i < DIAGONALS.length; i++) {
+            const dr = DIAGONALS[i][0];
+            const dc = DIAGONALS[i][1];
+            const mr = r + dr;
+            const mc = c + dc;
+            const lr = r + dr * 2;
+            const lc = c + dc * 2;
+            const key = mr + ',' + mc;
+            if (insideBoard(lr, lc) && !takenSet.has(key) && board[mr][mc] && board[mr][mc].color === enemy && !board[lr][lc]) {
+                const nextTaken = new Set(takenSet);
+                nextTaken.add(key);
+                const nextPiece = isKingPromotionRow(lr, piece.color)
+                    ? { color: piece.color, king: true }
+                    : { color: piece.color, king: false };
+                const nextBoard = copyBoard(board);
+                nextBoard[r][c] = null;
+                nextBoard[mr][mc] = null;
+                nextBoard[lr][lc] = nextPiece;
+
+                const sub = collectCaptures(
+                    nextBoard,
+                    lr,
+                    lc,
+                    nextPiece,
+                    nextTaken,
+                    startTrail.concat([{ r: lr, c: lc }]),
+                    capturedList.concat([{ r: mr, c: mc }])
+                );
+                if (sub.length > 0) {
+                    for (let k = 0; k < sub.length; k++) found.push(sub[k]);
+                } else {
+                    found.push({
+                        from: startTrail[0],
+                        to: { r: lr, c: lc },
+                        path: startTrail.concat([{ r: lr, c: lc }]),
+                        captured: capturedList.concat([{ r: mr, c: mc }])
+                    });
+                }
+            }
+        }
+    } else {
+        for (let i = 0; i < DIAGONALS.length; i++) {
+            const dr = DIAGONALS[i][0];
+            const dc = DIAGONALS[i][1];
+            let cr = r + dr;
+            let cc = c + dc;
+            let victim = null;
+
+            while (insideBoard(cr, cc)) {
+                const cell = board[cr][cc];
+                if (!victim) {
+                    if (cell) {
+                        if (cell.color === enemy && !takenSet.has(cr + ',' + cc)) {
+                            victim = { r: cr, c: cc };
+                        } else {
+                            break;
+                        }
+                    }
+                } else {
+                    if (cell) break;
+                    const nextTaken = new Set(takenSet);
+                    nextTaken.add(victim.r + ',' + victim.c);
+                    const nextBoard = copyBoard(board);
+                    nextBoard[r][c] = null;
+                    nextBoard[victim.r][victim.c] = null;
+                    nextBoard[cr][cc] = { color: piece.color, king: true };
+
+                    const sub = collectCaptures(
+                        nextBoard,
+                        cr,
+                        cc,
+                        { color: piece.color, king: true },
+                        nextTaken,
+                        startTrail.concat([{ r: cr, c: cc }]),
+                        capturedList.concat([victim])
+                    );
+                    if (sub.length > 0) {
+                        for (let k = 0; k < sub.length; k++) found.push(sub[k]);
+                    } else {
+                        found.push({
+                            from: startTrail[0],
+                            to: { r: cr, c: cc },
+                            path: startTrail.concat([{ r: cr, c: cc }]),
+                            captured: capturedList.concat([victim])
+                        });
+                    }
+                }
+                cr += dr;
+                cc += dc;
+            }
+        }
+    }
+
+    return found;
+}
+
+function collectQuietMoves(board, r, c, piece) {
+    const moves = [];
+    if (!piece.king) {
+        const dirs = piece.color === 'white' ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]];
+        for (let i = 0; i < dirs.length; i++) {
+            const nr = r + dirs[i][0];
+            const nc = c + dirs[i][1];
+            if (insideBoard(nr, nc) && !board[nr][nc]) {
+                moves.push({
+                    from: { r: r, c: c },
+                    to: { r: nr, c: nc },
+                    path: [{ r: r, c: c }, { r: nr, c: nc }],
+                    captured: []
+                });
+            }
+        }
+    } else {
+        for (let i = 0; i < DIAGONALS.length; i++) {
+            const dr = DIAGONALS[i][0];
+            const dc = DIAGONALS[i][1];
+            let nr = r + dr;
+            let nc = c + dc;
+            while (insideBoard(nr, nc) && !board[nr][nc]) {
+                moves.push({
+                    from: { r: r, c: c },
+                    to: { r: nr, c: nc },
+                    path: [{ r: r, c: c }, { r: nr, c: nc }],
+                    captured: []
+                });
+                nr += dr;
+                nc += dc;
+            }
+        }
+    }
+    return moves;
+}
+
+function getAllLegalMoves(board, color) {
+    const captures = [];
+    const quiet = [];
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (p && p.color === color) {
+                const caps = collectCaptures(board, r, c, p, new Set(), null, []);
+                for (let i = 0; i < caps.length; i++) captures.push(caps[i]);
+                const qms = collectQuietMoves(board, r, c, p);
+                for (let j = 0; j < qms.length; j++) quiet.push(qms[j]);
+            }
+        }
+    }
+    return captures.length > 0 ? captures : quiet;
+}
+
+function applyMoveCopy(board, move, autoPromote) {
+    const next = copyBoard(board);
+    const p = next[move.from.r][move.from.c];
+    next[move.from.r][move.from.c] = null;
+    for (let i = 0; i < move.captured.length; i++) {
+        const cap = move.captured[i];
+        next[cap.r][cap.c] = null;
+    }
+    if (p) {
+        const promo = (autoPromote !== false) && !p.king && isKingPromotionRow(move.to.r, p.color);
+        next[move.to.r][move.to.c] = { color: p.color, king: p.king || promo };
+    }
+    return next;
+}
+
+function scoreBoard(board, aiColor) {
+    const opp = aiColor === 'white' ? 'black' : 'white';
+    let total = 0;
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            let v = p.king ? 320 : 100;
+            const adv = p.color === 'white' ? (7 - r) : r;
+            if (!p.king) v += adv * 4;
+            if (r === 0 || r === 7 || c === 0 || c === 7) v += 5;
+            total += (p.color === aiColor ? v : -v);
+        }
+    }
+    total += (getAllLegalMoves(board, aiColor).length - getAllLegalMoves(board, opp).length) * 3;
+    return total;
+}
+
+function searchMinimax(board, depth, alpha, beta, isMax, aiColor) {
+    const side = isMax ? aiColor : (aiColor === 'white' ? 'black' : 'white');
+    const moves = getAllLegalMoves(board, side);
+    if (moves.length === 0) return isMax ? -99999 : 99999;
+    if (depth <= 0) return scoreBoard(board, aiColor);
+
+    if (isMax) {
+        let best = -Infinity;
+        for (let i = 0; i < moves.length; i++) {
+            const val = searchMinimax(applyMoveCopy(board, moves[i], true), depth - 1, alpha, beta, false, aiColor);
+            if (val > best) best = val;
+            if (val > alpha) alpha = val;
+            if (beta <= alpha) break;
+        }
+        return best;
+    } else {
+        let worst = Infinity;
+        for (let i = 0; i < moves.length; i++) {
+            const val = searchMinimax(applyMoveCopy(board, moves[i], true), depth - 1, alpha, beta, true, aiColor);
+            if (val < worst) worst = val;
+            if (val < beta) beta = val;
+            if (beta <= alpha) break;
+        }
+        return worst;
+    }
+}
+
+function pickAiMove(board, aiColor, cfg) {
+    const moves = getAllLegalMoves(board, aiColor);
+    if (moves.length === 0) return null;
+    if (moves.length === 1 || Math.random() < cfg.blunder) {
+        return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    let bestScore = -Infinity;
+    let bestPool = [];
+    for (let i = 0; i < moves.length; i++) {
+        const m = moves[i];
+        const noise = (Math.random() - 0.5) * (cfg.level <= 12 ? 28 : 4);
+        const s = searchMinimax(applyMoveCopy(board, m, true), cfg.depth - 1, -Infinity, Infinity, false, aiColor) + noise;
+        if (s > bestScore) {
+            bestScore = s;
+            bestPool = [m];
+        } else if (Math.abs(s - bestScore) < 0.01) {
+            bestPool.push(m);
+        }
+    }
+    return bestPool[Math.floor(Math.random() * bestPool.length)];
+}
+
+/* ============================================================================
+ * 4. ИЛЛЮСТРИРОВАННЫЕ КАРТИНКИ НА КАРТОЧКАХ УРОВНЕЙ (1..50)
+ * ============================================================================ */
+function drawLevelScene(canvasEl, lvl) {
+    if (!canvasEl) return;
+    const g = canvasEl.getContext('2d');
+    if (!g) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvasEl.clientWidth || 200;
+    const h = canvasEl.clientHeight || 96;
+    canvasEl.width = Math.round(w * dpr);
+    canvasEl.height = Math.round(h * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const sc = lvl.scene;
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, sc.skyTop);
+    sky.addColorStop(1, sc.skyBot);
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h);
+
+    g.save();
+    g.beginPath();
+    g.arc(w * 0.78, h * 0.28, 12, 0, Math.PI * 2);
+    g.fillStyle = sc.accent;
+    g.globalAlpha = 0.35;
+    g.fill();
+    g.restore();
+
+    g.fillStyle = sc.hillBack;
+    g.beginPath();
+    g.moveTo(0, h * 0.62);
+    g.quadraticCurveTo(w * 0.35, h * 0.42, w * 0.72, h * 0.58);
+    g.quadraticCurveTo(w * 0.9, h * 0.65, w, h * 0.52);
+    g.lineTo(w, h);
+    g.lineTo(0, h);
+    g.closePath();
+    g.fill();
+
+    g.fillStyle = sc.hillFront;
+    g.beginPath();
+    g.moveTo(0, h * 0.72);
+    g.quadraticCurveTo(w * 0.45, h * 0.58, w, h * 0.68);
+    g.lineTo(w, h);
+    g.lineTo(0, h);
+    g.closePath();
+    g.fill();
+
+    if (sc.sceneType === 'birch' || sc.sceneType === 'pine') {
+        for (let i = 0; i < 4; i++) {
+            const tx = w * (0.14 + i * 0.18);
+            const ty = h * 0.68;
+            g.fillStyle = '#2d190d';
+            g.fillRect(tx - 2, ty - 16, 4, 18);
+            g.fillStyle = sc.sceneType === 'birch' ? '#588a42' : '#26593b';
+            g.beginPath();
+            g.arc(tx, ty - 20, 9, 0, Math.PI * 2);
+            g.fill();
+        }
+    } else if (sc.sceneType === 'mill') {
+        g.fillStyle = '#382012';
+        g.beginPath();
+        g.moveTo(w * 0.22, h * 0.72);
+        g.lineTo(w * 0.26, h * 0.36);
+        g.lineTo(w * 0.31, h * 0.36);
+        g.lineTo(w * 0.35, h * 0.72);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = sc.accent;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(w * 0.16, h * 0.34);
+        g.lineTo(w * 0.41, h * 0.52);
+        g.moveTo(w * 0.41, h * 0.34);
+        g.lineTo(w * 0.16, h * 0.52);
+        g.stroke();
+    } else if (sc.sceneType === 'stone') {
+        g.fillStyle = '#475161';
+        g.beginPath();
+        g.arc(w * 0.25, h * 0.68, 12, Math.PI, 0);
+        g.fill();
+    } else {
+        g.fillStyle = '#4a2515';
+        g.fillRect(w * 0.18, h * 0.46, 26, 22);
+        g.fillStyle = '#7a341c';
+        g.beginPath();
+        g.moveTo(w * 0.15, h * 0.46);
+        g.lineTo(w * 0.31, h * 0.31);
+        g.lineTo(w * 0.47, h * 0.46);
+        g.closePath();
+        g.fill();
+    }
+
+    const bx = w * 0.56;
+    const by = h * 0.44;
+    const bw = 46;
+    const bh = 32;
+    g.save();
+    g.fillStyle = '#3b2010';
+    g.strokeStyle = sc.accent;
+    g.lineWidth = 1.4;
+    g.fillRect(bx, by, bw, bh);
+    g.strokeRect(bx, by, bw, bh);
+
+    for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 4; c++) {
+            g.fillStyle = (r + c) % 2 === 1 ? '#5c361c' : '#e6cfa9';
+            g.fillRect(bx + 3 + c * 10, by + 3 + r * 13, 10, 13);
+        }
+    }
+
+    g.beginPath();
+    g.arc(bx + 14, by + 18, 6.2, 0, Math.PI * 2);
+    g.fillStyle = '#f7e7cb';
+    g.fill();
+    g.strokeStyle = '#6e4a1e';
+    g.lineWidth = 1.2;
+    g.stroke();
+
+    g.beginPath();
+    g.arc(bx + 31, by + 12, 6.2, 0, Math.PI * 2);
+    g.fillStyle = '#2d333d';
+    g.fill();
+    g.strokeStyle = sc.accent;
+    g.lineWidth = 1.2;
+    g.stroke();
+    g.restore();
+}
+
+function renderAllLevelScenes() {
+    const canvases = document.querySelectorAll('.level-scene-canvas');
+    canvases.forEach(function (c) {
+        const idx = Number(c.dataset.levelIndex);
+        if (!Number.isNaN(idx) && LEVELS[idx]) {
+            drawLevelScene(c, LEVELS[idx]);
+        }
+    });
+}
+
+/* ============================================================================
+ * 5. СОСТОЯНИЕ ПАРТИИ, АНИМАЦИЯ И ОТРИСОВКА ТЕКСТУР ШАШЕК
+ * ============================================================================ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const boardOuter = document.getElementById('boardOuter');
+
+const match = {
+    board: makeInitialBoard(),
+    turn: 'white',
+    legalMoves: [],
+    selected: null,
+    chainStep: 0,
+    candidates: [],
+    hint: null,
+    lastMove: null,
+    ended: false,
+    aiBusy: false,
+    anim: null,
+    fading: [],
+    particles: [],
+    popups: []
+};
+
+function fitCanvas() {
+    try {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(120, Math.round(rect.width * dpr));
+        canvas.height = Math.max(120, Math.round(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } catch (e) {}
+}
+
+function applyBoardTheme() {
+    const pal = getCurrentLevelData().palette;
+    boardOuter.style.background =
+        'linear-gradient(145deg, rgba(255, 224, 170, 0.12), rgba(0, 0, 0, 0.45)), ' + pal.frameBg;
+    boardOuter.style.borderColor = pal.frameBorder;
+}
+
+function rewardCoins(amount, r, c) {
+    if (amount <= 0) return;
+    state.coins += amount;
+    if (typeof r === 'number' && typeof c === 'number') {
+        const w = canvas.getBoundingClientRect().width || 400;
+        const sq = w / 8;
+        match.popups.push({
+            x: (c + 0.5) * sq,
+            y: (r + 0.35) * sq,
+            text: '+' + amount,
+            life: 1.0
+        });
+    }
+    saveState(false);
+    syncUI();
+}
+
+function emitBurst(r, c, isKingBurst) {
+    const w = canvas.getBoundingClientRect().width || 400;
+    const sq = w / 8;
+    const cx = (c + 0.5) * sq;
+    const cy = (r + 0.5) * sq;
+    const n = isKingBurst ? 22 : 10;
+    for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35;
+        const spd = isKingBurst ? (1.4 + Math.random() * 2.2) : (0.7 + Math.random() * 1.3);
+        match.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: isKingBurst ? (2.2 + Math.random() * 2.2) : (1.8 + Math.random() * 1.8),
+            color: isKingBurst ? '#f9cb69' : '#e8d7bc',
+            life: 1.0,
+            decay: isKingBurst ? 0.024 : 0.036
+        });
+    }
+}
+
+function drawPieceTexture(cx, cy, py, r, pal) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, py, r * 0.91, 0, Math.PI * 2);
+    ctx.clip();
+
+    if (pal.tex === 'wood' || pal.tex === 'amber') {
+        ctx.strokeStyle = pal.tex === 'amber' ? 'rgba(255,245,190,0.16)' : 'rgba(90,48,14,0.16)';
+        ctx.lineWidth = Math.max(1, r * 0.065);
+        for (let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx - r, py + i * r * 0.25);
+            ctx.bezierCurveTo(
+                cx - r * 0.3, py + (i - 0.35) * r * 0.25,
+                cx + r * 0.3, py + (i + 0.35) * r * 0.25,
+                cx + r, py + i * r * 0.25
+            );
+            ctx.stroke();
+        }
+    } else if (pal.tex === 'marble') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = Math.max(1.2, r * 0.07);
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.9, py - r * 0.35);
+        ctx.quadraticCurveTo(cx, py + r * 0.2, cx + r * 0.9, py - r * 0.15);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = Math.max(1, r * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.8, py + r * 0.45);
+        ctx.quadraticCurveTo(cx + r * 0.1, py - r * 0.1, cx + r * 0.85, py + r * 0.35);
+        ctx.stroke();
+    } else if (pal.tex === 'granite' || pal.tex === 'stone') {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        for (let i = 0; i < 14; i++) {
+            const gx = cx + Math.sin(i * 19.3 + r) * r * 0.65;
+            const gy = py + Math.cos(i * 13.7 + r) * r * 0.65;
+            ctx.fillRect(gx, gy, Math.max(1.5, r * 0.08), Math.max(1.5, r * 0.08));
+        }
+    } else if (pal.tex === 'metal') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = Math.max(1, r * 0.05);
+        for (let i = -2; i <= 2; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx - r, py + i * r * 0.26);
+            ctx.lineTo(cx + r, py + i * r * 0.26);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
+function drawPiece(cx, cy, radius, piece, skin, scale, alpha, lift) {
+    const pal = piece.color === 'white' ? skin.white : skin.black;
+    const r = radius * scale;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+    ctx.beginPath();
+    ctx.ellipse(cx + lift * 0.25, cy + r * 0.14 + lift * 0.45, r * 0.96, r * 0.92, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, ' + (0.42 * (1 - Math.min(lift / 42, 0.55))) + ')';
+    ctx.fill();
+
+    const py = cy - lift;
+
+    ctx.beginPath();
+    ctx.arc(cx, py + r * 0.09, r, 0, Math.PI * 2);
+    ctx.fillStyle = pal.lo;
+    ctx.fill();
+
+    const grad = ctx.createRadialGradient(cx - r * 0.28, py - r * 0.28, r * 0.1, cx, py, r);
+    grad.addColorStop(0, pal.hi);
+    grad.addColorStop(0.65, pal.mid);
+    grad.addColorStop(1, pal.lo);
+
+    ctx.beginPath();
+    ctx.arc(cx, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    drawPieceTexture(cx, cy, py, r, pal);
+
+    ctx.beginPath();
+    ctx.arc(cx, py, r * 0.72, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.trim;
+    ctx.globalAlpha = Math.max(0, alpha * 0.45);
+    ctx.lineWidth = Math.max(1.2, r * 0.06);
+    ctx.stroke();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+    if (piece.king) {
+        const cr = r * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(cx - cr, py + cr * 0.55);
+        ctx.lineTo(cx - cr, py - cr * 0.35);
+        ctx.lineTo(cx - cr * 0.42, py + cr * 0.1);
+        ctx.lineTo(cx, py - cr * 0.65);
+        ctx.lineTo(cx + cr * 0.42, py + cr * 0.1);
+        ctx.lineTo(cx + cr, py - cr * 0.35);
+        ctx.lineTo(cx + cr, py + cr * 0.55);
+        ctx.closePath();
+        ctx.fillStyle = '#f9cb69';
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.2, r * 0.06);
+        ctx.strokeStyle = '#472905';
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function renderFrame(dt) {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 400;
+    const sq = w / 8;
+    const skin = getCurrentSkin();
+    const pal = getCurrentLevelData().palette;
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+    ctx.clearRect(0, 0, w, w);
+
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const isDark = (r + c) % 2 === 1;
+            const x = c * sq;
+            const y = r * sq;
+
+            ctx.fillStyle = isDark ? pal.darkCell : pal.lightCell;
+            ctx.fillRect(x, y, sq + 0.5, sq + 0.5);
+
+            ctx.fillStyle = isDark ? 'rgba(0,0,0,0.09)' : 'rgba(120,75,30,0.06)';
+            ctx.fillRect(x + sq * 0.22, y, sq * 0.06, sq);
+
+            if (match.lastMove &&
+                ((match.lastMove.from.r === r && match.lastMove.from.c === c) ||
+                 (match.lastMove.to.r === r && match.lastMove.to.c === c))) {
+                ctx.fillStyle = 'rgba(249, 203, 105, 0.24)';
+                ctx.fillRect(x, y, sq, sq);
+            }
+
+            if (state.showCoords) {
+                ctx.save();
+                ctx.font = '600 ' + Math.max(9, Math.round(sq * 0.16)) + 'px Rubik, sans-serif';
+                ctx.fillStyle = isDark ? 'rgba(244,236,224,0.45)' : 'rgba(34,19,10,0.45)';
+                if (r === 7) {
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(letters[c], x + sq - 3, y + sq - 2);
+                }
+                if (c === 0) {
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(String(8 - r), x + 3, y + 2);
+                }
+                ctx.restore();
+            }
+        }
+    }
+
+    if (match.selected) {
+        ctx.save();
+        ctx.strokeStyle = '#f9cb69';
+        ctx.lineWidth = Math.max(2, sq * 0.05);
+        ctx.strokeRect(match.selected.c * sq + 2, match.selected.r * sq + 2, sq - 4, sq - 4);
+        ctx.restore();
+    }
+
+    if (match.hint && !match.anim && !match.ended) {
+        ctx.save();
+        ctx.strokeStyle = '#9ce084';
+        ctx.lineWidth = Math.max(2.5, sq * 0.05);
+        ctx.strokeRect(match.hint.from.c * sq + 3, match.hint.from.r * sq + 3, sq - 6, sq - 6);
+        ctx.strokeRect(match.hint.to.c * sq + 3, match.hint.to.r * sq + 3, sq - 6, sq - 6);
+        ctx.restore();
+    }
+
+    if (state.showValidMoves && !match.anim && !match.ended && match.selected) {
+        const seen = new Set();
+        for (let i = 0; i < match.candidates.length; i++) {
+            const m = match.candidates[i];
+            const stepPt = m.path[match.chainStep + 1];
+            if (!stepPt) continue;
+            const key = stepPt.r + ',' + stepPt.c;
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            const isCap = m.captured.length > match.chainStep;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc((stepPt.c + 0.5) * sq, (stepPt.r + 0.5) * sq, sq * 0.17, 0, Math.PI * 2);
+            ctx.fillStyle = isCap ? 'rgba(222, 88, 66, 0.88)' : 'rgba(249, 203, 105, 0.85)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(20, 12, 6, 0.6)';
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    for (let i = match.fading.length - 1; i >= 0; i--) {
+        const f = match.fading[i];
+        f.alpha -= dt * 3.5;
+        f.scale = Math.max(0.2, f.scale - dt * 1.4);
+        if (f.alpha <= 0) {
+            match.fading.splice(i, 1);
+        } else {
+            drawPiece((f.c + 0.5) * sq, (f.r + 0.5) * sq, sq * 0.37, f.piece, skin, f.scale, f.alpha, 0);
+        }
+    }
+
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            if (match.anim && match.anim.hideR === r && match.anim.hideC === c) continue;
+            const p = match.board[r][c];
+            if (!p) continue;
+            drawPiece((c + 0.5) * sq, (r + 0.5) * sq, sq * 0.37, p, skin, 1, 1, 0);
+        }
+    }
+
+    if (match.anim) {
+        const a = match.anim;
+        a.t = Math.min(1, a.t + dt / a.duration);
+        const ease = 1 - Math.pow(1 - a.t, 3);
+        const curR = a.fromR + (a.toR - a.fromR) * ease;
+        const curC = a.fromC + (a.toC - a.fromC) * ease;
+        const arcHeight = state.smoothAnim ? Math.sin(a.t * Math.PI) * (sq * 0.22) : 0;
+
+        drawPiece((curC + 0.5) * sq, (curR + 0.5) * sq, sq * 0.37, a.piece, skin, 1.05, 1, arcHeight);
+
+        if (a.t >= 1) {
+            const cb = a.done;
+            match.anim = null;
+            if (typeof cb === 'function') cb();
+        }
+    }
+
+    for (let i = match.particles.length - 1; i >= 0; i--) {
+        const pt = match.particles[i];
+        pt.x += pt.vx * dt * 60;
+        pt.y += pt.vy * dt * 60;
+        pt.life -= pt.decay * dt * 60;
+        if (pt.life <= 0) {
+            match.particles.splice(i, 1);
+        } else {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pt.life);
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fillStyle = pt.color;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    for (let i = match.popups.length - 1; i >= 0; i--) {
+        const pop = match.popups[i];
+        pop.y -= dt * 28;
+        pop.life -= dt * 1.15;
+        if (pop.life <= 0) {
+            match.popups.splice(i, 1);
+        } else {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pop.life);
+            ctx.font = '700 ' + Math.max(12, Math.round(sq * 0.24)) + 'px Rubik, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1b1006';
+            ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+            ctx.fillStyle = '#f9cb69';
+            ctx.fillText(pop.text, pop.x, pop.y);
+            ctx.restore();
+        }
+    }
+}
+
+let lastTs = 0;
+function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    try {
+        renderFrame(dt);
+    } catch (e) {}
+    requestAnimationFrame(tick);
+}
+
+/* ============================================================================
+ * 6. ИГРОВОЙ ПРОЦЕСС И ПЛАТНАЯ ПОДСКАЗКА (300 МОНЕТ)
+ * ============================================================================ */
+function prepareTurn() {
+    match.legalMoves = getAllLegalMoves(match.board, match.turn);
+    match.selected = null;
+    match.chainStep = 0;
+    match.candidates = [];
+    match.hint = null;
+
+    if (match.legalMoves.length === 0) {
+        const winner = match.turn === 'white' ? 'black' : 'white';
+        concludeMatch(winner);
+        return;
+    }
+
+    syncUI();
+    if (!match.ended && match.turn === 'black') {
+        scheduleAiTurn();
+    }
+}
+
+function startLevel(levelNum) {
+    audio.unlock();
+    state.selectedLevel = Math.min(state.unlockedLevel, Math.max(1, levelNum));
+    saveState(false);
+    applyBoardTheme();
+    fitCanvas();
+
+    match.board = makeInitialBoard();
+    match.turn = 'white';
+    match.selected = null;
+    match.chainStep = 0;
+    match.candidates = [];
+    match.hint = null;
+    match.lastMove = null;
+    match.ended = false;
+    match.aiBusy = false;
+    match.anim = null;
+    match.fading = [];
+    match.particles = [];
+    match.popups = [];
+
+    prepareTurn();
+}
+
+function handlePaidHint() {
+    audio.unlock();
+    if (match.anim || match.ended || match.turn !== 'white' || match.legalMoves.length === 0) return;
+    if (state.coins < HINT_COST) {
+        audio.playKnock('wood', false, false);
+        showToast('Недостаточно монет (нужно 300)');
+        return;
+    }
+
+    state.coins -= HINT_COST;
+    match.hint = pickAiMove(match.board, 'white', { level: 35, depth: 3, blunder: 0 }) || match.legalMoves[0];
+    audio.playSlide('wood');
+    saveState(true);
+    syncUI();
+    showToast('Подсказка открыта (-300)');
+}
+
+function concludeMatch(winnerColor) {
+    match.ended = true;
+    match.aiBusy = false;
+    const lvl = getCurrentLevelData();
+    const won = winnerColor === 'white';
+    state.games += 1;
+
+    const nextBtn = document.getElementById('btnResultNextLevel');
+    nextBtn.style.display = 'none';
+
+    let earned = 0;
+    if (won) {
+        state.wins += 1;
+        const firstClear = state.completedLevels.indexOf(lvl.level) === -1;
+        earned = lvl.reward + (firstClear ? Math.round(lvl.reward * 0.5) : 0);
+        if (firstClear) state.completedLevels.push(lvl.level);
+        if (lvl.level < 50 && state.unlockedLevel < lvl.level + 1) {
+            state.unlockedLevel = lvl.level + 1;
+        }
+        if (lvl.level < 50) nextBtn.style.display = 'inline-flex';
+        document.getElementById('resultTitle').textContent = 'Победа над ' + lvl.name;
+    } else {
+        earned = 15;
+        document.getElementById('resultTitle').textContent = 'Поражение от ' + lvl.name;
+    }
+
+    state.coins += earned;
+    saveState(true);
+    syncUI();
+    audio.playOutcome(won);
+
+    document.getElementById('resultReward').textContent = '+' + earned;
+    setTimeout(function () {
+        document.getElementById('resultModal').classList.remove('hidden');
+    }, 280);
+}
+
+function animateHop(from, to, capCoord, awardForHuman, onDone) {
+    const piece = { color: match.board[from.r][from.c].color, king: match.board[from.r][from.c].king };
+    const promotes = state.autoCrown && !piece.king && isKingPromotionRow(to.r, piece.color);
+    const skin = getCurrentSkin();
+    const tex = piece.color === 'white' ? skin.white.tex : skin.black.tex;
+
+    audio.playSlide(tex);
+
+    const dur = state.smoothAnim ? (capCoord ? 0.28 : 0.24) : 0.06;
+
+    match.anim = {
+        piece: piece,
+        fromR: from.r,
+        fromC: from.c,
+        toR: to.r,
+        toC: to.c,
+        hideR: from.r,
+        hideC: from.c,
+        t: 0,
+        duration: dur,
+        done: function () {
+            match.board[from.r][from.c] = null;
+            if (promotes) piece.king = true;
+            match.board[to.r][to.c] = piece;
+
+            let took = false;
+            if (capCoord && match.board[capCoord.r][capCoord.c]) {
+                took = true;
+                match.fading.push({
+                    piece: {
+                        color: match.board[capCoord.r][capCoord.c].color,
+                        king: match.board[capCoord.r][capCoord.c].king
+                    },
+                    r: capCoord.r,
+                    c: capCoord.c,
+                    alpha: 1,
+                    scale: 1
+                });
+                match.board[capCoord.r][capCoord.c] = null;
+            }
+
+            if (awardForHuman) {
+                rewardCoins(took ? 15 : 5, to.r, to.c);
+            }
+
+            audio.playKnock(tex, took, promotes);
+            emitBurst(to.r, to.c, promotes);
+            onDone();
+        }
+    };
+}
+
+function advanceTurn() {
+    match.turn = match.turn === 'white' ? 'black' : 'white';
+    prepareTurn();
+}
+
+function scheduleAiTurn() {
+    if (match.aiBusy || match.ended) return;
+    match.aiBusy = true;
+    setTimeout(function () {
+        if (match.ended) {
+            match.aiBusy = false;
+            return;
+        }
+        const cfg = getCurrentLevelData();
+        const move = pickAiMove(match.board, 'black', cfg);
+        if (!move) {
+            match.aiBusy = false;
+            concludeMatch('white');
+            return;
+        }
+
+        let step = 0;
+        function runHop() {
+            const from = move.path[step];
+            const to = move.path[step + 1];
+            const cap = move.captured[step] || null;
+            animateHop(from, to, cap, false, function () {
+                step += 1;
+                if (step < move.path.length - 1) {
+                    setTimeout(runHop, 110);
+                } else {
+                    match.lastMove = { from: move.from, to: move.to };
+                    match.aiBusy = false;
+                    advanceTurn();
+                }
+            });
+        }
+        runHop();
+    }, 340);
+}
+
+function onCanvasPointerDown(clientX, clientY) {
+    audio.unlock();
+    if (!currentUser || match.anim || match.ended || match.turn !== 'white') return;
+
+    const rect = canvas.getBoundingClientRect();
+    const sq = rect.width / 8;
+    const c = Math.floor((clientX - rect.left) / sq);
+    const r = Math.floor((clientY - rect.top) / sq);
+    if (r < 0 || r > 7 || c < 0 || c > 7) return;
+
+    if (match.selected) {
+        const nextMatches = match.candidates.filter(function (m) {
+            const pt = m.path[match.chainStep + 1];
+            return pt && pt.r === r && pt.c === c;
+        });
+
+        if (nextMatches.length > 0) {
+            const chosen = nextMatches[0];
+            const from = chosen.path[match.chainStep];
+            const to = chosen.path[match.chainStep + 1];
+            const cap = chosen.captured[match.chainStep] || null;
+            match.candidates = nextMatches;
+
+            animateHop(from, to, cap, true, function () {
+                match.chainStep += 1;
+                const more = nextMatches.filter(function (m) {
+                    return m.path.length > match.chainStep + 1;
+                });
+                if (more.length > 0) {
+                    match.selected = { r: to.r, c: to.c };
+                    match.candidates = more;
+                    syncUI();
+                } else {
+                    match.lastMove = { from: chosen.from, to: chosen.to };
+                    advanceTurn();
+                }
+            });
+            return;
+        }
+    }
+
+    if (match.chainStep === 0) {
+        const cell = match.board[r][c];
+        if (cell && cell.color === 'white') {
+            const pieceMoves = match.legalMoves.filter(function (m) {
+                return m.from.r === r && m.from.c === c;
+            });
+            if (pieceMoves.length > 0) {
+                audio.playSlide('wood');
+                match.selected = { r: r, c: c };
+                match.candidates = pieceMoves;
+                syncUI();
+                return;
+            }
+        }
+        match.selected = null;
+        match.candidates = [];
+        syncUI();
+    }
+}
+
+/* ============================================================================
+ * 7. ИНТЕРФЕЙС: АВТОРИЗАЦИЯ, МЕНЮ, УРОВНИ 1-50, ПРОФИЛЬ, НАСТРОЙКИ И МАГАЗИН
+ * ============================================================================ */
+function showAuthError(text) {
+    const box = document.getElementById('authErrorBox');
+    if (!text) {
+        box.textContent = '';
+        box.classList.remove('visible');
+        return;
+    }
+    box.textContent = text;
+    box.classList.add('visible');
+}
+
+function mapFirebaseError(code) {
+    switch (code) {
+        case 'auth/invalid-email': return 'Некорректный формат Email';
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential': return 'Неверный Email или пароль';
+        case 'auth/email-already-in-use': return 'Этот Email уже зарегистрирован';
+        case 'auth/weak-password': return 'Пароль должен быть не короче 6 символов';
+        case 'auth/popup-closed-by-user': return 'Окно входа закрыто';
+        case 'auth/unauthorized-domain': return 'Домен не добавлен в Firebase Authorized domains';
+        default: return 'Ошибка входа (' + (code || 'попробуйте снова') + ')';
+    }
+}
+
+function syncUI() {
+    const skin = getCurrentSkin();
+    const pal = match.turn === 'white' ? skin.white : skin.black;
+    const dot = document.getElementById('turnDot');
+    dot.style.background = 'radial-gradient(circle at 35% 35%, ' + pal.hi + ', ' + pal.mid + ')';
+
+    const titleObj = getActiveTitleObj();
+    const lvl = getCurrentLevelData();
+
+    document.getElementById('hudCoins').textContent = String(state.coins);
+    document.getElementById('menuCoins').textContent = String(state.coins);
+    document.getElementById('levelsCoins').textContent = String(state.coins);
+    document.getElementById('shopCoins').textContent = String(state.coins);
+
+    document.getElementById('levelsProgressMeta').textContent =
+        'Пройдено: ' + state.completedLevels.length + ' / 50 · Открыто: ' + state.unlockedLevel;
+
+    const hudName = document.getElementById('hudPlayerName');
+    hudName.textContent = state.profileName;
+    hudName.style.color = state.nameColor;
+    document.getElementById('hudPlayerTitle').textContent = titleObj.label;
+    document.getElementById('statusBadge').textContent =
+        'Ур. ' + lvl.level + ' · ' + lvl.name + ' (' + lvl.iq + ' IQ)';
+
+    const menuName = document.getElementById('menuUserName');
+    menuName.textContent = state.profileName;
+    menuName.style.color = state.nameColor;
+    document.getElementById('menuUserTitle').textContent = titleObj.label;
+    document.getElementById('menuSelectedLevelInfo').textContent =
+        'Ур. ' + lvl.level + ' · ' + lvl.name + ' (' + lvl.iq + ' IQ)';
+
+    const prevName = document.getElementById('profilePreviewName');
+    prevName.textContent = state.profileName;
+    prevName.style.color = state.nameColor;
+    document.getElementById('profilePreviewTitle').textContent = titleObj.label;
+    document.getElementById('profileAccountEmail').textContent = currentUser
+        ? (currentUser.email || currentUser.displayName || 'Аккаунт подключён')
+        : 'Не выполнен вход';
+    document.getElementById('playerNameInput').value = state.profileName;
+    document.getElementById('statCoins').textContent = String(state.coins);
+    document.getElementById('statWins').textContent = String(state.wins);
+    document.getElementById('statGames').textContent = String(state.games);
+
+    const volPct = Math.round(state.masterVolume * 100);
+    document.getElementById('volumeSlider').value = String(volPct);
+    document.getElementById('volumePercentLabel').textContent = volPct + '%';
+
+    const soundMuted = state.masterVolume <= 0.005 || (!state.natureEnabled && !state.piecesSoundEnabled);
+    const quickIcon = document.getElementById('quickSoundIcon');
+    if (quickIcon) {
+        quickIcon.innerHTML = soundMuted
+            ? '<path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>'
+            : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>';
+    }
+
+    const setToggle = function (id, on) {
+        const el = document.getElementById(id);
+        el.textContent = on ? 'ВКЛ' : 'ВЫКЛ';
+        el.classList.toggle('active', on);
+    };
+    setToggle('setNatureBtn', state.natureEnabled);
+    setToggle('setPiecesSoundBtn', state.piecesSoundEnabled);
+    setToggle('setSmoothBtn', state.smoothAnim);
+    setToggle('setValidMovesBtn', state.showValidMoves);
+    setToggle('setCoordsBtn', state.showCoords);
+    setToggle('setAutoCrownBtn', state.autoCrown);
+
+    const hintBtn = document.getElementById('btnPaidHint');
+    hintBtn.disabled = !!match.anim || match.ended || match.turn !== 'white';
+}
+
+function renderColorSwatches() {
+    const wrap = document.getElementById('nameColorSwatches');
+    wrap.innerHTML = '';
+    for (let i = 0; i < NAME_COLORS.length; i++) {
+        const col = NAME_COLORS[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-pick' + (state.nameColor === col ? ' active' : '');
+        btn.style.backgroundColor = col;
+        (function (chosenColor) {
+            btn.addEventListener('click', function () {
+                audio.unlock();
+                audio.playSlide('wood');
+                state.nameColor = chosenColor;
+                saveState(false);
+                renderColorSwatches();
+                syncUI();
+            });
+        })(col);
+        wrap.appendChild(btn);
+    }
+
+    const titleWrap = document.getElementById('profileTitleChoices');
+    titleWrap.innerHTML = '';
+    for (let j = 0; j < TITLES.length; j++) {
+        const t = TITLES[j];
+        if (state.unlockedTitles.indexOf(t.id) === -1) continue;
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = 'btn btn-compact' + (state.activeTitle === t.id ? ' active' : '');
+        tBtn.textContent = t.label;
+        (function (titleId) {
+            tBtn.addEventListener('click', function () {
+                audio.unlock();
+                audio.playSlide('wood');
+                state.activeTitle = titleId;
+                saveState(false);
+                renderColorSwatches();
+                syncUI();
+            });
+        })(t.id);
+        titleWrap.appendChild(tBtn);
+    }
+}
+
+function renderLevelsScreen() {
+    const grid = document.getElementById('levelsGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < LEVELS.length; i++) {
+        const lvl = LEVELS[i];
+        const unlocked = lvl.level <= state.unlockedLevel;
+        const done = state.completedLevels.indexOf(lvl.level) !== -1;
+        const selected = state.selectedLevel === lvl.level;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'level-card' +
+            (selected ? ' selected' : '') +
+            (done ? ' done' : '') +
+            (!unlocked ? ' locked' : '');
+
+        const statusStr = done ? 'Пройден' : (unlocked ? 'Открыт' : 'Закрыт');
+
+        const artWrap = document.createElement('div');
+        artWrap.className = 'level-art-wrap';
+
+        const sceneCanvas = document.createElement('canvas');
+        sceneCanvas.className = 'level-scene-canvas';
+        sceneCanvas.dataset.levelIndex = String(i);
+
+        const numChip = document.createElement('span');
+        numChip.className = 'level-num-chip';
+        numChip.textContent = 'Ур. ' + lvl.level;
+
+        const stChip = document.createElement('span');
+        stChip.className = 'level-status-chip';
+        stChip.textContent = statusStr;
+
+        artWrap.appendChild(sceneCanvas);
+        artWrap.appendChild(numChip);
+        artWrap.appendChild(stChip);
+
+        const body = document.createElement('div');
+        body.className = 'level-card-body';
+        body.innerHTML =
+            '<div class="level-opp-line">' +
+                '<span class="level-opp-name">' + lvl.name + '</span>' +
+                '<span class="level-iq-tag">(' + lvl.iq + ' IQ)</span>' +
+            '</div>' +
+            '<div class="level-meta-foot">' +
+                '<span class="level-material-text">' + lvl.scene.name + '</span>' +
+                '<span class="level-reward-inline"><span class="coin-disc"></span><span>+' + lvl.reward + '</span></span>' +
+            '</div>';
+
+        card.appendChild(artWrap);
+        card.appendChild(body);
+
+        if (unlocked) {
+            (function (levelNum) {
+                card.addEventListener('pointerdown', function (e) {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    e.preventDefault();
+                }, { passive: false });
+                card.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.getElementById('levelsScreen').classList.add('hidden');
+                    document.getElementById('menuOverlay').classList.add('hidden');
+                    startLevel(levelNum);
+                });
+            })(lvl.level);
+        }
+
+        grid.appendChild(card);
+    }
+
+    requestAnimationFrame(renderAllLevelScenes);
+}
+
+function renderShopList() {
+    const list = document.getElementById('shopList');
+    list.innerHTML = '';
+
+    document.getElementById('tabTitlesBtn').classList.toggle('active', shopTab === 'titles');
+    document.getElementById('tabSkinsBtn').classList.toggle('active', shopTab === 'skins');
+
+    if (shopTab === 'titles') {
+        for (let i = 0; i < TITLES.length; i++) {
+            const t = TITLES[i];
+            const owned = state.unlockedTitles.indexOf(t.id) !== -1;
+            const equipped = state.activeTitle === t.id;
+
+            const row = document.createElement('div');
+            row.className = 'stone-plate shop-item';
+            row.innerHTML =
+                '<span class="title-badge-chip">' + t.label + '</span>' +
+                '<div class="shop-info">' +
+                    '<div class="shop-title">' + t.label + '</div>' +
+                    '<div class="shop-sub">' + t.desc + '</div>' +
+                '</div>';
+
+            const actBtn = document.createElement('button');
+            actBtn.type = 'button';
+            if (equipped) {
+                actBtn.className = 'btn btn-compact active';
+                actBtn.textContent = 'Надет';
+                actBtn.disabled = true;
+            } else if (owned) {
+                actBtn.className = 'btn btn-compact';
+                actBtn.textContent = 'Надеть';
+                (function (titleId) {
+                    actBtn.addEventListener('click', function () {
+                        audio.unlock();
+                        audio.playKnock('wood', false, false);
+                        state.activeTitle = titleId;
+                        saveState(true);
+                        syncUI();
+                        renderShopList();
+                    });
+                })(t.id);
+            } else {
+                actBtn.className = 'btn btn-compact btn-gold';
+                actBtn.innerHTML = '<span class="coin-disc"></span><span>' + t.price + '</span>';
+                actBtn.disabled = state.coins < t.price;
+                (function (titleObj) {
+                    actBtn.addEventListener('click', function () {
+                        if (state.coins < titleObj.price) return;
+                        audio.unlock();
+                        state.coins -= titleObj.price;
+                        state.unlockedTitles.push(titleObj.id);
+                        state.activeTitle = titleObj.id;
+                        audio.playKnock('wood', true, true);
+                        saveState(true);
+                        syncUI();
+                        renderShopList();
+                    });
+                })(t);
+            }
+
+            row.appendChild(actBtn);
+            list.appendChild(row);
+        }
+    } else {
+        for (let i = 0; i < SKINS.length; i++) {
+            const sk = SKINS[i];
+            const owned = state.unlockedSkins.indexOf(sk.id) !== -1;
+            const equipped = state.activeSkin === sk.id;
+
+            const row = document.createElement('div');
+            row.className = 'stone-plate shop-item';
+
+            const wGrad = 'radial-gradient(circle at 30% 30%, ' + sk.white.hi + ', ' + sk.white.mid + ' 70%, ' + sk.white.lo + ')';
+            const bGrad = 'radial-gradient(circle at 30% 30%, ' + sk.black.hi + ', ' + sk.black.mid + ' 70%, ' + sk.black.lo + ')';
+
+            row.innerHTML =
+                '<div class="swatches-pair">' +
+                    '<span class="swatch-chip" style="background:' + wGrad + '"></span>' +
+                    '<span class="swatch-chip" style="background:' + bGrad + '"></span>' +
+                '</div>' +
+                '<div class="shop-info">' +
+                    '<div class="shop-title">' + sk.title + '</div>' +
+                    '<div class="shop-sub">' + sk.texLabel + '</div>' +
+                '</div>';
+
+            const actBtn = document.createElement('button');
+            actBtn.type = 'button';
+            if (equipped) {
+                actBtn.className = 'btn btn-compact active';
+                actBtn.textContent = 'Надет';
+                actBtn.disabled = true;
+            } else if (owned) {
+                actBtn.className = 'btn btn-compact';
+                actBtn.textContent = 'Надеть';
+                (function (skinId) {
+                    actBtn.addEventListener('click', function () {
+                        audio.unlock();
+                        audio.playKnock('wood', false, false);
+                        state.activeSkin = skinId;
+                        saveState(true);
+                        syncUI();
+                        renderShopList();
+                    });
+                })(sk.id);
+            } else {
+                actBtn.className = 'btn btn-compact btn-gold';
+                actBtn.innerHTML = '<span class="coin-disc"></span><span>' + sk.price + '</span>';
+                actBtn.disabled = state.coins < sk.price;
+                (function (skinObj) {
+                    actBtn.addEventListener('click', function () {
+                        if (state.coins < skinObj.price) return;
+                        audio.unlock();
+                        state.coins -= skinObj.price;
+                        state.unlockedSkins.push(skinObj.id);
+                        state.activeSkin = skinObj.id;
+                        audio.playKnock('wood', true, true);
+                        saveState(true);
+                        syncUI();
+                        renderShopList();
+                    });
+                })(sk);
+            }
+
+            row.appendChild(actBtn);
+            list.appendChild(row);
+        }
+    }
+}
+
+async function handleLogout() {
+    audio.unlock();
+    try {
+        saveState(true);
+        await signOut(auth);
+        document.getElementById('profileModal').classList.add('hidden');
+        document.getElementById('settingsModal').classList.add('hidden');
+        document.getElementById('shopModal').classList.add('hidden');
+        document.getElementById('levelsScreen').classList.add('hidden');
+        document.getElementById('resultModal').classList.add('hidden');
+        document.getElementById('menuOverlay').classList.remove('hidden');
+        showToast('Вы вышли из аккаунта');
+    } catch (e) {
+        showToast('Ошибка при выходе');
+    }
+}
+
+function wireEvents() {
+    // --- Авторизация ---
+    const tabLogin = document.getElementById('authTabLogin');
+    const tabRegister = document.getElementById('authTabRegister');
+    const submitBtn = document.getElementById('btnEmailSubmit');
+
+    tabLogin.addEventListener('click', function () {
+        authMode = 'login';
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        submitBtn.textContent = 'Войти в игру';
+        showAuthError('');
+    });
+
+    tabRegister.addEventListener('click', function () {
+        authMode = 'register';
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        submitBtn.textContent = 'Создать аккаунт';
+        showAuthError('');
+    });
+
+    document.getElementById('btnGoogleSignIn').addEventListener('click', async function () {
+        audio.unlock();
+        showAuthError('');
+        try {
+            await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+            showAuthError(mapFirebaseError(err && err.code));
+        }
+    });
+
+    async function submitEmailAuth() {
+        audio.unlock();
+        showAuthError('');
+        const email = document.getElementById('authEmailInput').value.trim();
+        const pass = document.getElementById('authPasswordInput').value;
+        if (!email || !pass) {
+            showAuthError('Введите Email и пароль');
+            return;
+        }
+        submitBtn.disabled = true;
+        try {
+            if (authMode === 'register') {
+                await createUserWithEmailAndPassword(auth, email, pass);
+            } else {
+                await signInWithEmailAndPassword(auth, email, pass);
+            }
+        } catch (err) {
+            showAuthError(mapFirebaseError(err && err.code));
+        } finally {
+            submitBtn.disabled = false;
+        }
+    }
+
+    submitBtn.addEventListener('click', submitEmailAuth);
+    document.getElementById('authPasswordInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') submitEmailAuth();
+    });
+
+    document.getElementById('btnMenuLogout').addEventListener('click', handleLogout);
+    document.getElementById('btnProfileLogout').addEventListener('click', handleLogout);
+
+    // --- Игровой холст и меню ---
+    canvas.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        onCanvasPointerDown(e.clientX, e.clientY);
+    }, { passive: false });
+
+    canvas.addEventListener('selectstart', function (e) {
+        e.preventDefault();
+    });
+
+    canvas.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+    });
+
+    window.addEventListener('resize', function () {
+        fitCanvas();
+        if (!document.getElementById('levelsScreen').classList.contains('hidden')) {
+            renderAllLevelScenes();
+        }
+    });
+
+    function openLevelsScreen() {
+        audio.unlock();
+        audio.playSlide('wood');
+        syncUI();
+        renderLevelsScreen();
+        document.getElementById('levelsScreen').classList.remove('hidden');
+    }
+
+    function openProfile() {
+        audio.unlock();
+        audio.playSlide('wood');
+        renderColorSwatches();
+        syncUI();
+        document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function openSettings() {
+        audio.unlock();
+        audio.playSlide('wood');
+        syncUI();
+        document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function openShop(initialTab) {
+        audio.unlock();
+        audio.playSlide('wood');
+        if (initialTab) shopTab = initialTab;
+        renderShopList();
+        document.getElementById('shopModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnMenuPlay').addEventListener('click', openLevelsScreen);
+    document.getElementById('btnLevelsFromGame').addEventListener('click', openLevelsScreen);
+    document.getElementById('btnBackFromLevels').addEventListener('click', function () {
+        audio.unlock();
+        audio.playSlide('wood');
+        document.getElementById('levelsScreen').classList.add('hidden');
+    });
+
+    document.getElementById('btnMenuProfile').addEventListener('click', openProfile);
+    document.getElementById('btnProfileFromGame').addEventListener('click', openProfile);
+    document.getElementById('btnCloseProfile').addEventListener('click', function () {
+        document.getElementById('profileModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnMenuSettings').addEventListener('click', openSettings);
+    document.getElementById('btnSettingsFromGame').addEventListener('click', openSettings);
+    document.getElementById('btnCloseSettings').addEventListener('click', function () {
+        document.getElementById('settingsModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnMenuShop').addEventListener('click', function () { openShop('titles'); });
+    document.getElementById('btnShopFromGame').addEventListener('click', function () { openShop('skins'); });
+    document.getElementById('btnCloseShop').addEventListener('click', function () {
+        document.getElementById('shopModal').classList.add('hidden');
+    });
+
+    document.getElementById('tabTitlesBtn').addEventListener('click', function () {
+        shopTab = 'titles';
+        renderShopList();
+    });
+
+    document.getElementById('tabSkinsBtn').addEventListener('click', function () {
+        shopTab = 'skins';
+        renderShopList();
+    });
+
+    document.getElementById('btnMenuFromGame').addEventListener('click', function () {
+        audio.unlock();
+        audio.playSlide('wood');
+        syncUI();
+        document.getElementById('menuOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btnQuickMute').addEventListener('click', function () {
+        audio.unlock();
+        const muted = state.masterVolume <= 0.005 || (!state.natureEnabled && !state.piecesSoundEnabled);
+        if (muted) {
+            if (state.masterVolume <= 0.005) state.masterVolume = 0.8;
+            state.natureEnabled = true;
+            state.piecesSoundEnabled = true;
+            audio.applyVolumes();
+            audio.playKnock('wood', false, false);
+        } else {
+            state.natureEnabled = false;
+            state.piecesSoundEnabled = false;
+            audio.applyVolumes();
+        }
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('btnPaidHint').addEventListener('click', handlePaidHint);
+
+    document.getElementById('playerNameInput').addEventListener('input', function (e) {
+        const cleaned = String(e.target.value || '').trim().slice(0, 18);
+        state.profileName = cleaned || 'Игрок';
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', function (e) {
+        audio.unlock();
+        state.masterVolume = Math.min(1, Math.max(0, Number(e.target.value) / 100));
+        audio.applyVolumes();
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('setNatureBtn').addEventListener('click', function () {
+        audio.unlock();
+        state.natureEnabled = !state.natureEnabled;
+        audio.applyVolumes();
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('setPiecesSoundBtn').addEventListener('click', function () {
+        audio.unlock();
+        state.piecesSoundEnabled = !state.piecesSoundEnabled;
+        audio.applyVolumes();
+        if (state.piecesSoundEnabled) audio.playKnock('wood', false, false);
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('setSmoothBtn').addEventListener('click', function () {
+        state.smoothAnim = !state.smoothAnim;
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('setValidMovesBtn').addEventListener('click', function () {
+        state.showValidMoves = !state.showValidMoves;
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('setCoordsBtn').addEventListener('click', function () {
+        state.showCoords = !state.showCoords;
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('setAutoCrownBtn').addEventListener('click', function () {
+        state.autoCrown = !state.autoCrown;
+        saveState(false);
+        syncUI();
+    });
+
+    document.getElementById('btnResultRematch').addEventListener('click', function () {
+        document.getElementById('resultModal').classList.add('hidden');
+        startLevel(state.selectedLevel);
+    });
+
+    document.getElementById('btnResultNextLevel').addEventListener('click', function () {
+        document.getElementById('resultModal').classList.add('hidden');
+        const nextNum = Math.min(50, state.selectedLevel + 1);
+        startLevel(nextNum);
+    });
+
+    document.getElementById('btnResultMenu').addEventListener('click', function () {
+        document.getElementById('resultModal').classList.add('hidden');
+        syncUI();
+        document.getElementById('menuOverlay').classList.remove('hidden');
+    });
+}
+
+function initGame() {
+    wireEvents();
+    applyBoardTheme();
+    fitCanvas();
+    match.board = makeInitialBoard();
+    match.turn = 'white';
+    prepareTurn();
+    syncUI();
+    requestAnimationFrame(tick);
+
+    // Отслеживаем статус авторизации Firebase
+    onAuthStateChanged(auth, async function (user) {
+        const gate = document.getElementById('authGate');
+        const loader = document.getElementById('authLoader');
+        const formWrap = document.getElementById('authFormWrap');
+
+        if (user) {
+            currentUser = user;
+            loader.textContent = 'Загрузка профиля...';
+            loader.style.display = 'block';
+            formWrap.style.display = 'none';
+
+            await syncUserFromCloud(user);
+            audio.applyVolumes();
+            applyBoardTheme();
+            syncUI();
+
+            gate.classList.add('hidden');
+            showToast('Добро пожаловать, ' + state.profileName + '!');
+        } else {
+            currentUser = null;
+            Object.assign(state, createDefaultState());
+            syncUI();
+
+            loader.style.display = 'none';
+            formWrap.style.display = 'flex';
+            gate.classList.remove('hidden');
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGame);
+} else {
+    initGame();
+}
+</script>
+</body>
+</html>
